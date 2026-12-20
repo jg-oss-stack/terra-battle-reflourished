@@ -1,0 +1,88 @@
+{
+  "id": "tb2_event",
+  "name": "Terra Battle 2: Guardians Collab Pact",
+  "version": "1.0.0",
+  "author": "Reflourished Team",
+  "description": "Special Terra Battle 2 Collab Event: 100% TB2-only Pact of Truth & Pact of Fate banner (Sarah, Haruhikari, Rowlow, Djagos, Tsutsura, Chirol, Ryoma, Elga, Mizury, Roland, Koh, Lew) with custom painted banner art, +50 Energy gift & Sarah Quest (2018) unlocked!",
+  "enabled": true,
+  "priority": 400,
+  "news": [
+    {
+      "title": "Terra Battle 2: Special Guardians Pact is LIVE!",
+      "title_ja": "テラバトル2 コラボ契約 開催中！",
+      "date": "2026-12-20",
+      "lines": [
+        "Celebrate Terra Battle 2 inside Terra Battle: Reflourished!",
+        "Exclusive TB2-ONLY Banner in Pact of Truth & Pact of Fate: 100% of pulls are Terra Battle 2 units (65% Class Z / 35% Class SS, 2x Class Z guaranteed on 10-pull)!",
+        "Class Z (9): Sarah, Haruhikari, Rowlow, Djagos, Tsutsura, Chirol, Ryoma, Elga, Mizury.",
+        "Class SS (3): Roland, Koh, Lew.",
+        "Check Messages for +50 Bonus Energy, and play 'A Chance Encounter With Sarah' (Ch. 2018) in Arena -> Special Quests!"
+      ]
+    }
+  ],
+  "gacha_overrides": {
+    "banners": {
+      "truth": {
+        "rates": {
+          "8": 0.65,
+          "7": 0.35,
+          "6": 0.0,
+          "5+4": 0.0
+        },
+        "featured": {
+          "8": {
+            "share": 1.0,
+            "ids": [1159, 1257, 1258, 1259, 1260, 1261, 1263, 1265, 1288]
+          },
+          "7": {
+            "share": 1.0,
+            "ids": [1262, 1264, 1266]
+          }
+        },
+        "guarantee": {
+          "pulls": 10,
+          "min_rarity": 8,
+          "count": 2
+        }
+      },
+      "luck": {
+        "rates": {
+          "8": 0.65,
+          "7": 0.35,
+          "6": 0.0,
+          "5": 0.0,
+          "4": 0.0
+        },
+        "featured": {
+          "8": {
+            "share": 1.0,
+            "ids": [1159, 1257, 1258, 1259, 1260, 1261, 1263, 1265, 1288]
+          },
+          "7": {
+            "share": 1.0,
+            "ids": [1262, 1264, 1266]
+          }
+        },
+        "guarantee": {
+          "pulls": 10,
+          "min_rarity": 8,
+          "count": 2
+        }
+      }
+    },
+    "event": {
+      "last_day": "2027-01-31",
+      "text_en": "Terra Battle 2: Special Guardians Pact! 100% TB2 units (9 Class Z + 3 Class SS) with 2 Class Z guaranteed on 10-pull!",
+      "text_ja": "テラバトル2 コラボ契約！TB2キャラ100%確定（10連でZクラス2体確定）！",
+      "banners": {
+        "slot_truth_banner": 40,
+        "slot_luck_banner": 40
+      },
+      "gift": {
+        "energy": 50,
+        "text_en": "Terra Battle 2 Guardians Pact Celebration!\nEnjoy +50 Energy for the exclusive TB2-only banner!",
+        "text_ja": "テラバトル2 コラボ記念！エナジー50個プレゼント！"
+      }
+    }
+  }
+}

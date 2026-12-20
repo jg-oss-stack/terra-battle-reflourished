@@ -466,6 +466,10 @@ class ReflourishedModManager:
                             for cid in cids:
                                 if int(cid) not in bucket:
                                     bucket.append(int(cid))
+                    if isinstance(bpatch.get("featured"), dict):
+                        banners[bname]["featured"] = copy.deepcopy(bpatch["featured"])
+                    if isinstance(bpatch.get("guarantee"), dict):
+                        banners[bname]["guarantee"] = copy.deepcopy(bpatch["guarantee"])
                 if isinstance(g_ov.get("event"), dict):
                     gacha["event"] = copy.deepcopy(g_ov["event"])
 
