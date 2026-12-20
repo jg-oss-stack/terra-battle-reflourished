@@ -355,7 +355,7 @@ public final class ReflourishedAct extends Activity {
         };
         ui.postDelayed(otaPoller, 200);
         try {
-            bootMod.callAttr("run_ota_check", getFilesDir().getAbsolutePath(), extPath, BuildConfig.OTA_MANIFEST_URL);
+            bootMod.callAttr("run_ota_check", getFilesDir().getAbsolutePath(), extPath, BuildConfig.OTA_MANIFEST_URL, gdPath);
         } catch (Throwable t) {
             Log.w(TAG, "OTA check skipped", t);
         } finally {

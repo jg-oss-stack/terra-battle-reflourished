@@ -27,16 +27,31 @@ def get_ota_status() -> str:
     return _ota_status
 
 
-def run_ota_check(data_dir: str, ext_dir: str, default_manifest_url: str = "") -> str:
-    """Check remote OTA manifest and download any new/updated mod packs."""
-    global _ota_status
+def _configure_env(data_dir: str, ext_dir: str, gdresources_dir: str = "") -> tuple[str, str]:
+    """Configure RETB_* env vars BEFORE any tb_server import."""
     base = os.path.join(data_dir, "retb")
+    os.makedirs(os.path.join(base, "logs"), exist_ok=True)
+    resolved_gd = _resolve_gdresources_root(gdresources_dir or os.path.join(base, "gdresources"))
+    os.makedirs(resolved_gd, exist_ok=True)
+
     mods_dir = os.path.join(ext_dir or base, "mods")
     try:
         os.makedirs(mods_dir, exist_ok=True)
     except OSError:
         mods_dir = os.path.join(base, "mods")
         os.makedirs(mods_dir, exist_ok=True)
+
+    os.environ["RETB_DB_PATH"] = os.path.join(base, "retb.db")
+    os.environ["RETB_GDRESOURCES_PATH"] = resolved_gd
+    os.environ["RETB_MODS_PATH"] = mods_dir
+    os.chdir(base)
+    return base, mods_dir
+
+
+def run_ota_check(data_dir: str, ext_dir: str, default_manifest_url: str = "", gdresources_dir: str = "") -> str:
+    """Check remote OTA manifest and download any new/updated mod packs."""
+    global _ota_status
+    _base, mods_dir = _configure_env(data_dir, ext_dir, gdresources_dir)
 
     try:
         from tb_server.modules.ota_updater import check_and_apply_ota
@@ -80,22 +95,7 @@ def start_server(data_dir: str, ext_dir: str, gdresources_dir: str) -> str:
             return "already running"
         _started = True
 
-    base = os.path.join(data_dir, "retb")
-    os.makedirs(os.path.join(base, "logs"), exist_ok=True)
-    resolved_gd = _resolve_gdresources_root(gdresources_dir)
-    os.makedirs(resolved_gd, exist_ok=True)
-
-    mods_dir = os.path.join(ext_dir or base, "mods")
-    try:
-        os.makedirs(mods_dir, exist_ok=True)
-    except OSError:
-        mods_dir = os.path.join(base, "mods")
-        os.makedirs(mods_dir, exist_ok=True)
-
-    os.environ["RETB_DB_PATH"] = os.path.join(base, "retb.db")
-    os.environ["RETB_GDRESOURCES_PATH"] = resolved_gd
-    os.environ["RETB_MODS_PATH"] = mods_dir
-    os.chdir(base)
+    _configure_env(data_dir, ext_dir, gdresources_dir)
 
     t = threading.Thread(target=_serve, name="reflourished-server", daemon=True)
     t.start()
