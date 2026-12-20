@@ -34,8 +34,8 @@ REFORGED_SPECS = [
     (498, 303, 3842, "Exasword X",   "Pincer Area (2)", 3, 2, 2, 4.5,  None),
     (499, 304, 3843, "Exaspear X",   "Pincer Area (2)", 3, 2, 2, 4.5,  None),
     (500, 305, 3844, "Exabow X",     "Pincer Area (2)", 3, 2, 2, 4.5,  None),
-    (501, 101, 3845, "Exa Holy",     "Pincer Area (2)", 3, 2, 2, 4.5,  None),
-    (502, 105, 3846, "Exa Axion",    "Pincer Area (2)", 3, 2, 2, 4.5,  None),
+    (501, 101, 3845, "Exa Holy",     "All",             1, 5, 7, 4.5,  None),
+    (502, 105, 3846, "Exa Axion",    "All",             1, 5, 7, 4.5,  None),
     (503, 307, 3847, "Exa Footwork", "Chain",           0, 0, 0, None, 0.75),
 ]
 
@@ -191,6 +191,7 @@ def main() -> None:
         bvals = list(src_b["vals"])
         bvals[0] = new_bid
         bvals[1] = 506 + (new_bid - 498)  # Contiguous SortID right after max original 505
+        bvals[7] = 2                      # Match verified working Z Reforged kind=2 (Rare)
         for si in (11, 12, 13, 14, 16, 17, 18, 19):
             bvals[si] = boost25(bvals[si])
         bvals[26] = target_sid  # skillID
