@@ -76,6 +76,8 @@ public final class ReflourishedAct extends Activity {
     private ProgressBar progressBar;
     private LinearLayout buttonBox;
     private volatile Throwable startupFailure;
+    private volatile String pendingUpdateVersion = "";
+    private volatile String pendingUpdateUrl = "";
     private volatile Object unityPlayer;
     private volatile boolean destroyed;
     private volatile boolean resumed;
@@ -329,8 +331,52 @@ public final class ReflourishedAct extends Activity {
                 showBootScreen("No se pudo iniciar el servidor embebido:\n" + startupFailure.getMessage(), true);
                 return;
             }
-            showUnity();
+            if (isNewerVersion(pendingUpdateVersion, BuildConfig.APP_UPDATE_VERSION)) {
+                showUpdateAvailableScreen(pendingUpdateVersion, pendingUpdateUrl);
+            } else {
+                showUnity();
+            }
         }));
+    }
+
+    private static boolean isNewerVersion(String remote, String local) {
+        if (remote == null || remote.trim().isEmpty()) return false;
+        String[] rParts = remote.trim().replaceAll("[^0-9.]", "").split("\\.");
+        String[] lParts = local.trim().replaceAll("[^0-9.]", "").split("\\.");
+        int max = Math.max(rParts.length, lParts.length);
+        for (int i = 0; i < max; i++) {
+            int r = (i < rParts.length && !rParts[i].isEmpty()) ? Integer.parseInt(rParts[i]) : 0;
+            int l = (i < lParts.length && !lParts[i].isEmpty()) ? Integer.parseInt(lParts[i]) : 0;
+            if (r != l) return r > l;
+        }
+        return false;
+    }
+
+    private void showUpdateAvailableScreen(final String newVer, final String url) {
+        final String downloadUrl = (url != null && !url.isEmpty()) ? url : BuildConfig.APK_DRIVE_URL;
+        LinearLayout root = buildBaseLayout();
+        addTitle(root, "Update Available (v" + newVer + ")");
+        statusView = addBodyText(root,
+                "A newer version of Terra Battle: Reflourished is available!\n\n"
+                        + "Installed: v" + BuildConfig.APP_UPDATE_VERSION + "\n"
+                        + "Latest: v" + newVer + "\n\n"
+                        + "Download the latest APK from Google Drive (installs over your current app without losing saves), or play anyway.");
+
+        Button dlBtn = makeButton("Download Latest APK (Google Drive)", 0xFF1F6FEB);
+        dlBtn.setOnClickListener(v -> {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(downloadUrl)));
+            } catch (Throwable t) {
+                if (statusView != null) statusView.setText("Open in browser:\n" + downloadUrl);
+            }
+        });
+        root.addView(dlBtn);
+
+        Button playBtn = makeButton("Play Anyway (v" + BuildConfig.APP_UPDATE_VERSION + ")", 0xFF238636);
+        playBtn.setOnClickListener(v -> showUnity());
+        root.addView(playBtn);
+
+        setContentView(root);
     }
 
     private CompletableFuture<Void> ensureStarted() {
@@ -370,6 +416,8 @@ public final class ReflourishedAct extends Activity {
         ui.postDelayed(otaPoller, 200);
         try {
             bootMod.callAttr("run_ota_check", getFilesDir().getAbsolutePath(), extPath, BuildConfig.OTA_MANIFEST_URL, gdPath);
+            pendingUpdateVersion = bootMod.callAttr("get_latest_apk_version").toString();
+            pendingUpdateUrl = bootMod.callAttr("get_apk_download_url").toString();
         } catch (Throwable t) {
             Log.w(TAG, "OTA check skipped", t);
         } finally {

@@ -171,6 +171,8 @@ def check_and_apply_ota(
         "removed": [],
         "up_to_date": [],
         "errors": [],
+        "latest_apk_version": "",
+        "apk_download_url": "",
     }
 
     if not cfg["enabled"] or not url:
@@ -193,6 +195,8 @@ def check_and_apply_ota(
 
     state_path = mods_dir / "ota_installed.json"
     installed: dict[str, dict[str, Any]] = _read_json(state_path)
+    result["latest_apk_version"] = str(manifest.get("latest_apk_version") or "").strip()
+    result["apk_download_url"] = str(manifest.get("apk_download_url") or "").strip()
     packs = manifest.get("packs") or []
     if not isinstance(packs, list):
         packs = []

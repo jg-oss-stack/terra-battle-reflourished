@@ -36,6 +36,8 @@ def main() -> None:
         default=Path(__file__).resolve().parent / "ota-release",
         help="Output folder for .zip and manifest.json (default: ./ota-release)",
     )
+    ap.add_argument("--apk-version", default="", help="Latest APK version string (e.g. 1.1.2)")
+    ap.add_argument("--apk-url", default="", help="Download URL for the latest APK (e.g. Google Drive folder)")
     args = ap.parse_args()
 
     mod_dir = args.mod_dir.resolve()
@@ -75,6 +77,10 @@ def main() -> None:
         "description": meta.get("description", ""),
     })
     doc["packs"] = packs
+    if args.apk_version:
+        doc["latest_apk_version"] = args.apk_version.strip()
+    if args.apk_url:
+        doc["apk_download_url"] = args.apk_url.strip()
     out_manifest.write_text(json.dumps(doc, indent=2, ensure_ascii=False), encoding="utf-8")
 
     print(f"OK: {zip_path} ({zip_path.stat().st_size} bytes)")

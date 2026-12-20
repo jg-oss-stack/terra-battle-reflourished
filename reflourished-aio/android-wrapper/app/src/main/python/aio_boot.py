@@ -18,6 +18,8 @@ _lock = threading.Lock()
 _import_percent = 0
 _ota_status = ""
 _last_server_error = ""
+_latest_apk_version = ""
+_apk_download_url = ""
 
 
 def get_import_percent() -> int:
@@ -30,6 +32,14 @@ def get_ota_status() -> str:
 
 def get_last_error() -> str:
     return _last_server_error
+
+
+def get_latest_apk_version() -> str:
+    return _latest_apk_version
+
+
+def get_apk_download_url() -> str:
+    return _apk_download_url
 
 
 def _configure_env(data_dir: str, ext_dir: str, gdresources_dir: str = "") -> tuple[str, str]:
@@ -70,6 +80,9 @@ def run_ota_check(data_dir: str, ext_dir: str, default_manifest_url: str = "", g
             manifest_url=default_manifest_url.strip() or None,
             on_status=_cb,
         )
+        global _latest_apk_version, _apk_download_url
+        _latest_apk_version = str(res.get("latest_apk_version") or "").strip()
+        _apk_download_url = str(res.get("apk_download_url") or "").strip()
         updated = res.get("updated") or []
         if updated:
             _ota_status = f"Actualizado: {', '.join(updated)}"
