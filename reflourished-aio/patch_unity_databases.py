@@ -28,25 +28,15 @@ OUT_UNITY3D = Path(r"d:\Terra Battle server\reflourished-aio\patched_data.unity3
 BUDDYDB_JSON = Path(r"d:\Terra Battle server\reTB\tb_server\data\buddydb_full.json")
 
 # (new_buddy_id, src_buddy_id, new_skill_id, skill_name, range_label, new_range, new_sx, new_sy, new_power, new_spower)
-# Strictly contiguous 498..513 right after original 1..497 so idx == ID - 1 for every buddy!
-# All 16 use appended Reforged skills 3842..3857 (zero stock skills touched!).
+# Strictly contiguous 498..503 right after original 1..497 (Z Reforged ONLY — zero SS Reforged).
+# Every attack Z Reforged preserves its exact original range enum (3 = Pincer Area) and boosts sx/sy -> (2,2) & power -> 4.5.
 REFORGED_SPECS = [
-    (498,   3, 3842, "Peta Heal",       "Area (1)",        1, 1, 1, 4.0,  None),
-    (499,   5, 3843, "Tera Heal (All)", "All",             1, 5, 7, 3.5,  None),
-    (500,  13, 3844, "Exa Inferno",     "All",             1, 5, 7, 3.2,  None),
-    (501,  19, 3845, "Exa Glacier",     "All",             1, 5, 7, 3.2,  None),
-    (502,  25, 3846, "Exa Lightning",   "All",             1, 5, 7, 3.2,  None),
-    (503,  31, 3847, "Exa Abyss",       "All",             1, 5, 7, 3.2,  None),
-    (504,  45, 3848, "Exasword",        "Pincer Area (1)", 3, 1, 1, 4.4,  None),
-    (505,  46, 3849, "Exaspear",        "Pincer Area (1)", 3, 1, 1, 4.4,  None),
-    (506,  47, 3850, "Exabow",          "Pincer Area (1)", 3, 1, 1, 4.4,  None),
-    (507, 262, 3851, "Exa Rake",        "Area (2)",        1, 2, 2, 3.2,  None),
-    (508, 303, 3852, "Exasword X",      "Pincer Area (2)", 3, 2, 2, 4.5,  None),
-    (509, 304, 3853, "Exaspear X",      "Pincer Area (2)", 3, 2, 2, 4.5,  None),
-    (510, 305, 3854, "Exabow X",        "Pincer Area (2)", 3, 2, 2, 4.5,  None),
-    (511, 101, 3855, "Exa Holy",        "Pincer Area (2)", 3, 2, 2, 4.5,  None),
-    (512, 105, 3856, "Exa Axion",       "Pincer Area (2)", 3, 2, 2, 4.5,  None),
-    (513, 307, 3857, "Exa Footwork",    "Chain",           0, 0, 0, None, 0.75),
+    (498, 303, 3842, "Exasword X",   "Pincer Area (2)", 3, 2, 2, 4.5,  None),
+    (499, 304, 3843, "Exaspear X",   "Pincer Area (2)", 3, 2, 2, 4.5,  None),
+    (500, 305, 3844, "Exabow X",     "Pincer Area (2)", 3, 2, 2, 4.5,  None),
+    (501, 101, 3845, "Exa Holy",     "Pincer Area (2)", 3, 2, 2, 4.5,  None),
+    (502, 105, 3846, "Exa Axion",    "Pincer Area (2)", 3, 2, 2, 4.5,  None),
+    (503, 307, 3847, "Exa Footwork", "Chain",           0, 0, 0, None, 0.75),
 ]
 
 LANGS = ("en", "ja", "fr", "de", "es", "zh_tw")
