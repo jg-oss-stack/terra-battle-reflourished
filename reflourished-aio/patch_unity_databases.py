@@ -31,7 +31,7 @@ BUDDYDB_JSON = Path(r"d:\Terra Battle server\reTB\tb_server\data\buddydb_full.js
 # Strictly contiguous 498..501 right after original 1..497 (4 verified Z Reforged relics).
 REFORGED_SPECS = [
     (498, 303, 3842, "Exasword X",   "Pincer Area (2)", 3, 2, 2, 4.5,  None),
-    (499, 304, 3843, "Exaspear X",   "Pincer Area (2)", 3, 2, 2, 4.5,  None),
+    (499, 304, 3843, "Exaspear X",   "Cross (All)",     2, 5, 7, 4.5,  None),
     (500, 305, 3844, "Exabow X",     "Pincer Area (2)", 3, 2, 2, 4.5,  None),
     (501, 307, 3845, "Exa Footwork", "Chain",           0, 0, 0, None, 0.75),
 ]
