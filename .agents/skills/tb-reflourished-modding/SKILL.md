@@ -26,15 +26,15 @@ Script: `reflourished-aio/patch_unity_databases.py` (auto-injected by `reflouris
    - Unity reads local `_savedata` on the very first loading screen *before* connecting to `reTB`. If a save contains a retired ID beyond `BuddyDatabase.Length`, Unity freezes/ANRs at boot.
    - **Never recycle/reassign a previously shipped or tested `buddyID` to a different companion** — Unity/client cache can render recycled IDs blank (no image, no skill) even inside the Trading Post!
    - **Rule:** Always retire old IDs as harmless `LEGACY_TOMBSTONE_IDS` inside Unity's `BuddyDatabase` ONLY (omitted from `reTB/tb_server/data/buddydb_full.json` so `_scrub_invalid_buddies()` removes them on login), and always allocate **brand-new untouched IDs** (`max_id + 1`, serialized in strictly ascending contiguous order so `idx == ID - 1`).
-3. **Stats & Power Boosts Are Always Safe:**
-   - Boosting `ATK/DEF/SATK/SDEF` (`min` and `max`) by `+25%` (`ceil(v * 1.25)`) and raising `power` (`3.5 → 4.5`, etc.) on appended `SkillData` (`path_id = 12700`, IDs `3842+`) works cleanly.
-   - Reusing the source companion's `ImageID` (same art) requires zero extra `BuddyImages` assets.
-4. **Never Mismatch Skill `(range, sx, sy)` With `effectID`:**
-   - Equip/select freezes happen when a skill is given a `(range, sx, sy)` combo that its `effectID` never uses natively in Terra Battle's `SkillData` (e.g., changing a `Cross` staff to `Area`, or giving `Spear eff=82` / `Holy eff=330` / `Axion eff=336` `Pincer Area (2)`).
-   - **Rule:** Clone a proven companion's skill and either keep its exact native `(range, sx, sy)` or use a `(range, sx, sy)` combo verified to exist in stock `SkillData` for that exact `effectID` (e.g. `Cross (All)` `r=2, sx=5, sy=7` for `eff=82`).
-5. **Clean ASCII Names & Descriptions:**
-   - Avoid NGUI BBCode brackets `[...]` in skill descriptions (use `(...)` instead) and stick to ASCII characters in custom skill names.
-6. **Server Registration & Drop Wiring:**
+3. **Stats Boosts Are Always Safe — Use Native Stock Superior Skills (`<= 3841`)!**
+   - Boosting `ATK/DEF/SATK/SDEF` (`min` and `max`) by `+25%` (`ceil(v * 1.25)`) and reusing the source companion's `ImageID` (same art) works 100% cleanly on every new `BuddyDatabase` ID (`498+`, `516+`, etc.).
+   - **CRITICAL `SkillData` RESTRICTION (PROVEN ON-DEVICE):**
+     - Only **1** appended custom skill (`3842`, `Exasword X` on `498`) works reliably; appending additional custom `SkillData` entries (`3843+`) causes `UIBuddyDetail` to open **completely blank (no skill, no image)** and freeze on equip!
+     - **Golden Rule:** For all new Reforged companions, **point `skillID` to an existing superior stock skill inside `1..3841`** (stock `SkillData` already contains 3,841 skills including `Cross (All)`, `All`, `Area (1)/(2)`, high-power boss/Λ skills like `3435 Teraspear Cross (All) pow=4.0`, `3575 Petabow Area (1) pow=3.5`, `3810 Holy All pow=6.0`, `2374 Axion V All pow=3.0`, `1159 Ninja Footwork`).
+     - Switching `516`, `517`, and `518` from appended `3843..3845` to stock `3435`, `3575`, and `1159` immediately fixed all 3 (image, skill, and equip all worked cleanly).
+4. **Clean ASCII Names & Descriptions:**
+   - Avoid NGUI BBCode brackets `[...]` in descriptions (use `(...)` instead) and stick to ASCII characters.
+5. **Server Registration & Drop Wiring:**
    - Register active Reforged buddies in `reTB/tb_server/data/buddydb_full.json` (excluding tombstones).
    - Add them to `BUDDY_TRUTH_IDS` and `REFORGED_BUDDY_IDS` in `reTB/tb_server/handlers/userdata/buddy_consts.py` (`REFORGED_BUDDY_WEIGHT = 0.35` for rare chase odds in Companions of Truth).
    - Place them ONLY in hardest-difficulty `Luck100` chests in `mods-workspace/05_reflourished_arena/mod.json`.
