@@ -101,6 +101,7 @@ def main() -> None:
     env = UnityPy.load(raw_unity3d)
     skill_obj = next(o for o in env.objects if o.assets_file.name == "resources.assets" and o.path_id == 12700)
     buddy_obj = next(o for o in env.objects if o.assets_file.name == "resources.assets" and o.path_id == 13474)
+    chr_obj = next(o for o in env.objects if o.assets_file.name == "resources.assets" and o.path_id == 12688)
 
     # 1. Parse all existing SkillData records (1-based ID = idx + 1)
     sb = skill_obj.get_raw_data()
@@ -283,6 +284,23 @@ def main() -> None:
 
     skill_obj.set_raw_data(new_s_blob)
     buddy_obj.set_raw_data(new_b_blob)
+
+    # 4b. Patch Sarah Job 1 (5163, parent 1288) skills in ChrDatabase (path_id 12688):
+    #     1054 (Megasword) -> 2536 (Terasword Cross (2), pow 3.0, 30%)
+    #     199  (HP +10%)   -> 1655 (Control Time +4 Sec)
+    cb = bytearray(chr_obj.get_raw_data())
+    s_idx = cb.find(struct.pack("<2i", 5163, 1288), 260000)
+    assert s_idx != -1, "Could not locate Sarah J1 (5163) in ChrDatabase"
+    s_mn = struct.unpack_from("<5i", cb, s_idx + 40)
+    s_p2 = cb.find(struct.pack("<5i", *s_mn), s_idx + 64, s_idx + 4000)
+    assert s_p2 != -1, "Could not locate Sarah J1 HPmin/HPmax block"
+    sk_count = struct.unpack_from("<i", cb, s_p2 + 88)[0]
+    sk_cur = list(struct.unpack_from("<4i", cb, s_p2 + 92))
+    assert sk_count == 4 and sk_cur == [1054, 1055, 199, 3732], f"Unexpected Sarah J1 skills: {sk_cur}"
+    new_sarah_skills = [2536, 1055, 1655, 3732]
+    struct.pack_into("<4i", cb, s_p2 + 92, *new_sarah_skills)
+    chr_obj.set_raw_data(bytes(cb))
+    print(f"  * Patched Sarah J1 (5163) skills: {sk_cur} -> {new_sarah_skills} (Terasword Cross (2) + Control Time +4 Sec)")
 
     writable = [f for f in env.files.values() if hasattr(f, "save")]
     assert len(writable) == 1, f"Expected 1 writable bundle, got {len(writable)}"
