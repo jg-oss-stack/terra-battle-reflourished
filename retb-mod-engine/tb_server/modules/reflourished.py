@@ -751,6 +751,27 @@ class ReflourishedModManager:
         except (TypeError, ValueError):
             return 1
 
+    def qol_luck_gain_chance(self) -> float:
+        """Override battle-end Luck trigger chance per fight (0.0 = stock stamina curve)."""
+        try:
+            return max(0.0, min(1.0, float(self._qol_value("luck_gain_chance", 0.0))))
+        except (TypeError, ValueError):
+            return 0.0
+
+    def qol_sb_battle_end_chance(self) -> float:
+        """Server-side battle-end Skill Boost chance per active team member (e.g. 0.25 = 25%)."""
+        try:
+            return max(0.0, min(1.0, float(self._qol_value("sb_battle_end_chance", 0.0))))
+        except (TypeError, ValueError):
+            return 0.0
+
+    def qol_sb_battle_end_amount(self) -> int:
+        """Skill Boost granted on battle-end proc in tenths of a percent (10 = +1.0%)."""
+        try:
+            return max(0, int(self._qol_value("sb_battle_end_amount", 10)))
+        except (TypeError, ValueError):
+            return 10
+
     def apply_server_settings(self) -> None:
         """Apply safe boolean/config toggles (e.g. collabs, retired events) to settings."""
         allowed = {
