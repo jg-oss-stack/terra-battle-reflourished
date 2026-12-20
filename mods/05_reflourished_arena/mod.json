@@ -1,21 +1,22 @@
 {
   "id": "reflourished_arena",
-  "name": "Reflourished Arena Challenges (9100-9102)",
-  "version": "1.0.0",
+  "name": "Reflourished Arena & Eidolon Super Bosses",
+  "version": "1.1.0",
   "author": "Reflourished Team",
-  "description": "Overhauls the 3 Melting Pot Raid slots (9100, 9101, 9102) in Arena -> Special Quests into 3 endgame Reflourished Challenges: (9100) SS/Z Companion & Core Vault, (9101) Rare Job & Recode Material Vault, and (9102) Collab Guardian & Z-Dragon Super Challenge.",
+  "description": "Overhauls Arena Special Quests (9100-9102) AND all 12 Eidolon Forest quests (4100-4111) into solo Reflourished Endgame Super Bosses with Z Companions, Rare Helices/Materials, and Playable Eidolon Λ / Boss Λ / Collab Guardians!",
   "enabled": true,
   "priority": 450,
   "news": [
     {
-      "title": "NEW: Reflourished Arena Challenges (9100-9102)!",
-      "title_ja": "新イベント：Reflourished アリーナチャレンジ開催！",
+      "title": "NEW: Reflourished Arena & 12 Eidolon Super Bosses!",
+      "title_ja": "新イベント：Reflourished アリーナ＆召喚獣スーパーボス12戦！",
       "date": "2026-12-20",
       "lines": [
-        "The 3 Melting Pot Raid slots in Arena -> Special Quests have been overhauled into Reflourished Endgame Challenges!",
-        "Challenge I (9100 — Companion & Core Vault): Farm Animata Cores, Metal/Companion Tickets, Healing Puppet A, Ribbon, Ragnarok, and Holy/Axion/Primordial Dragon Z!",
-        "Challenge II (9101 — Job & Recode Material Vault): Farm Serenity Shoot, Orichalcum, Dark Matter, Solar Ring, Tears, Particles, and Deepwater/Mantle/Temporal/Flawless Helices!",
-        "Challenge III (9102 — Collab Guardian Super Challenge): Luck Chests can drop Suoh O, Camellia O, Primordial Dragon Z, and playable Collab Guardians (Noctis, Zael, Calista, Echo, Nia, Lucia, Roland, Koh, Lew)!"
+        "All 3 Melting Pot Raids (9100-9102) AND all 12 Eidolon Forest Bosses (4100-4111) have been overhauled for solo play!",
+        "Arena 9100 (Companion & Core Vault): Animata Cores, Tickets, Healing Puppet A, Ribbon, Ragnarok, Holy/Axion/Primordial Dragon Z.",
+        "Arena 9101 (Job & Recode Material Vault): Serenity Shoot, Orichalcum, Dark Matter, Solar Ring, Tears, Particles & all Helices.",
+        "Arena 9102 (Collab Guardian Super Challenge): Suoh O, Camellia O, Primordial Dragon Z & playable Collab Guardians (Noctis, Zael, Calista, Echo, Nia, Lucia, Roland, Koh, Lew).",
+        "Eidolon Forest 4100-4111 (12 Solo Super Bosses): Farm Grand Ragnarok, Grand Rune, Holy Bow of Genji, Eternity Hourglass, Star Master, Bahamut/Leviathan/Odin O, AND recruitable Eidolon Λ & Boss Λ units (Artemis Λ, Chaos Λ, Valkyrie Λ, Lamia Λ, Raijin Λ, Phoenix Λ, Apollo Λ, Selene Λ, Shin'en Λ, Mutoh Λ, Joker Λ)!"
       ]
     }
   ],
@@ -60,6 +61,138 @@
         "D": ["M1080", "M596", "M597", "M736"],
         "Luck80": ["M918", "M718", "M1262", "M1264", "M1266"],
         "Luck100": ["M1080", "M918", "M1262", "O268"]
+      }
+    },
+    "4100-*": {
+      "items": [], "companions": [], "monsters": [], "coins": 4000,
+      "tiers": {
+        "A": ["C3000", "I181", "I112"],
+        "B": ["I93", "I94", "I181"],
+        "C": ["O305", "O290", "O291"],
+        "D": ["O305", "O101", "O293"],
+        "Luck80": ["M943", "O305", "O101"],
+        "Luck100": ["M943", "O268", "O307"]
+      }
+    },
+    "4101-*": {
+      "items": [], "companions": [], "monsters": [], "coins": 4000,
+      "tiers": {
+        "A": ["C3000", "I181", "I112"],
+        "B": ["I132", "I137", "I181"],
+        "C": ["O304", "O274", "O278"],
+        "D": ["O304", "O105", "O306"],
+        "Luck80": ["M964", "O304", "O105"],
+        "Luck100": ["M964", "O268", "O306"]
+      }
+    },
+    "4102-*": {
+      "items": [], "companions": [], "monsters": [], "coins": 4000,
+      "tiers": {
+        "A": ["C3000", "I181", "I112"],
+        "B": ["I93", "I137", "I181"],
+        "C": ["O303", "O277", "O308"],
+        "D": ["O303", "O101", "O308"],
+        "Luck80": ["M963", "O303", "O277"],
+        "Luck100": ["M963", "O268", "O303"]
+      }
+    },
+    "4103-*": {
+      "items": [], "companions": [], "monsters": [], "coins": 4000,
+      "tiers": {
+        "A": ["C3000", "I181", "I50"],
+        "B": ["I26", "I27", "I164"],
+        "C": ["O276", "O271", "O279"],
+        "D": ["O276", "O306", "O105"],
+        "Luck80": ["M945", "O276", "O306"],
+        "Luck100": ["M945", "M634", "O268"]
+      }
+    },
+    "4104-*": {
+      "items": [], "companions": [], "monsters": [], "coins": 4000,
+      "tiers": {
+        "A": ["C3500", "I181", "I112"],
+        "B": ["I93", "I94", "I132"],
+        "C": ["O307", "O281", "O272"],
+        "D": ["O307", "O101", "O304"],
+        "Luck80": ["M994", "O307", "O304"],
+        "Luck100": ["M994", "M633", "O268"]
+      }
+    },
+    "4105-*": {
+      "items": [], "companions": [], "monsters": [], "coins": 4000,
+      "tiers": {
+        "A": ["C3500", "I181", "I112"],
+        "B": ["I94", "I137", "I164"],
+        "C": ["O275", "O274", "O295"],
+        "D": ["O275", "O303", "O101"],
+        "Luck80": ["M995", "O275", "O303"],
+        "Luck100": ["M995", "M632", "O268"]
+      }
+    },
+    "4106-*": {
+      "items": [], "companions": [], "monsters": [], "coins": 4500,
+      "tiers": {
+        "A": ["C4000", "I181", "I112"],
+        "B": ["I132", "I137", "I181"],
+        "C": ["O306", "O278", "O291"],
+        "D": ["O306", "O307", "O105"],
+        "Luck80": ["M1174", "O306", "O307"],
+        "Luck100": ["M1174", "M867", "O268"]
+      }
+    },
+    "4107-*": {
+      "items": [], "companions": [], "monsters": [], "coins": 4500,
+      "tiers": {
+        "A": ["C4000", "I181", "I112"],
+        "B": ["I93", "I137", "I181"],
+        "C": ["O304", "O276", "O279"],
+        "D": ["O304", "O305", "O101"],
+        "Luck80": ["M1239", "O304", "O305"],
+        "Luck100": ["M1239", "M868", "O268"]
+      }
+    },
+    "4108-*": {
+      "items": [], "companions": [], "monsters": [], "coins": 4500,
+      "tiers": {
+        "A": ["C4000", "I181", "I112"],
+        "B": ["I26", "I27", "I137"],
+        "C": ["O297", "O298", "O303"],
+        "D": ["O298", "O308", "O105"],
+        "Luck80": ["M632", "M633", "O308"],
+        "Luck100": ["M867", "O268", "O303"]
+      }
+    },
+    "4109-*": {
+      "items": [], "companions": [], "monsters": [], "coins": 4500,
+      "tiers": {
+        "A": ["C4000", "I181", "I112"],
+        "B": ["I93", "I94", "I132"],
+        "C": ["O299", "O300", "O305"],
+        "D": ["O300", "O307", "O101"],
+        "Luck80": ["M634", "M963", "O307"],
+        "Luck100": ["M868", "O268", "O305"]
+      }
+    },
+    "4110-*": {
+      "items": [], "companions": [], "monsters": [], "coins": 5000,
+      "tiers": {
+        "A": ["C5000", "I181", "I112"],
+        "B": ["I132", "I137", "I181"],
+        "C": ["O301", "O302", "O306"],
+        "D": ["O302", "O303", "O304"],
+        "Luck80": ["M1018", "M867", "O306"],
+        "Luck100": ["M1018", "O268", "O307"]
+      }
+    },
+    "4111-*": {
+      "items": [], "companions": [], "monsters": [], "coins": 5000,
+      "tiers": {
+        "A": ["C5000", "I181", "I112"],
+        "B": ["I132", "I137", "I181"],
+        "C": ["O303", "O304", "O305"],
+        "D": ["O306", "O307", "O308"],
+        "Luck80": ["M1018", "M868", "O308"],
+        "Luck100": ["M1018", "M867", "O268"]
       }
     }
   }
