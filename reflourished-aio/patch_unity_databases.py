@@ -28,15 +28,12 @@ OUT_UNITY3D = Path(r"d:\Terra Battle server\reflourished-aio\patched_data.unity3
 BUDDYDB_JSON = Path(r"d:\Terra Battle server\reTB\tb_server\data\buddydb_full.json")
 
 # (new_buddy_id, src_buddy_id, new_skill_id, skill_name, range_label, new_range, new_sx, new_sy, new_power, new_spower)
-# Strictly contiguous 498..503 right after original 1..497 (Z Reforged ONLY — zero SS Reforged).
-# Every attack Z Reforged preserves its exact original range enum (3 = Pincer Area) and boosts sx/sy -> (2,2) & power -> 4.5.
+# Strictly contiguous 498..501 right after original 1..497 (4 verified Z Reforged relics).
 REFORGED_SPECS = [
     (498, 303, 3842, "Exasword X",   "Pincer Area (2)", 3, 2, 2, 4.5,  None),
     (499, 304, 3843, "Exaspear X",   "Pincer Area (2)", 3, 2, 2, 4.5,  None),
     (500, 305, 3844, "Exabow X",     "Pincer Area (2)", 3, 2, 2, 4.5,  None),
-    (501, 101, 3845, "Exa Holy",     "All",             1, 5, 7, 4.5,  None),
-    (502, 105, 3846, "Exa Axion",    "All",             1, 5, 7, 4.5,  None),
-    (503, 307, 3847, "Exa Footwork", "Chain",           0, 0, 0, None, 0.75),
+    (501, 307, 3845, "Exa Footwork", "Chain",           0, 0, 0, None, 0.75),
 ]
 
 LANGS = ("en", "ja", "fr", "de", "es", "zh_tw")

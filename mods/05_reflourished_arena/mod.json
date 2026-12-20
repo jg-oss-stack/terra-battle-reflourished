@@ -1,7 +1,7 @@
 {
   "id": "reflourished_arena",
   "name": "Reflourished Arena, Towers & Eidolon Overhaul",
-  "version": "1.2.6",
+  "version": "1.2.7",
   "author": "Reflourished Team",
   "description": "Complete solo endgame overhaul: Arena Challenges (9100-9102), all 12 Eidolon Super Bosses (4100-4111), all 4 Towers of Temptation (9010-9013), Quick Farm Quests (3200-3202, 3300, 8018), Captive Golem (2008) & Jade Dragon (2004) — preserving all original unique drops!",
   "enabled": true,
@@ -17,7 +17,7 @@
         "Eidolon Forest 4100-4111: 12 Solo Super Bosses dropping top Z Companions + recruitable Eidolon Λ & Boss Λ units.",
         "Tower of Temptation 9010-9013: Alika (Luck/Treasure), Gugba (Physical Z-Gear), Bajanna (10k Coins & Helices), Zeera (Magic Z-Companions).",
         "Quick Farm & Classic Events: Blade Falcon/Bone Killer/Ethereal, KINO World, 8-Bit Rush, Captive Golem (2008) & Jade Dragon (2004) all upgraded with Tickets, Metal Minion AA, Cores & Z rewards!",
-        "NEW REFORGED Z COMPANIONS (6 Pinnacle Relics): +25% stats & superior Exa-tier power/AoE — drop exclusively in hardest endgame stages & rarely in Companions of Truth!"
+        "NEW REFORGED Z COMPANIONS (4 Pinnacle Relics): Grand Ragnarok, Grand Rune, Holy Bow of Genji & Star Master Reforged (+25% stats & Exa-tier skills) — exclusively in hardest endgame stages & rarely in Companions of Truth!"
       ]
     }
   ],
@@ -465,8 +465,7 @@
           "O101",
           "O105",
           "O268",
-          "O501",
-          "O502"
+          "O501"
         ]
       }
     },
@@ -508,8 +507,7 @@
           "O101",
           "O105",
           "O268",
-          "O501",
-          "O502"
+          "O501"
         ]
       }
     },
@@ -551,8 +549,7 @@
           "O101",
           "O105",
           "O268",
-          "O501",
-          "O502"
+          "O501"
         ]
       }
     },
@@ -594,8 +591,7 @@
           "O101",
           "O105",
           "O268",
-          "O501",
-          "O502"
+          "O501"
         ]
       }
     },
@@ -637,8 +633,7 @@
           "O101",
           "O105",
           "O268",
-          "O501",
-          "O502"
+          "O501"
         ]
       }
     },
@@ -2199,8 +2194,7 @@
           "O268",
           "O308",
           "O498",
-          "O501",
-          "O502"
+          "O499"
         ]
       }
     },
@@ -2328,7 +2322,7 @@
           "O307",
           "O268",
           "I112",
-          "O503"
+          "O501"
         ]
       }
     },
@@ -2727,8 +2721,7 @@
           "O306",
           "O268",
           "O499",
-          "O501",
-          "O502"
+          "O501"
         ]
       }
     },
@@ -3216,7 +3209,7 @@
           "M994",
           "M633",
           "O268",
-          "O503"
+          "O501"
         ]
       }
     },
@@ -3338,7 +3331,7 @@
           "M995",
           "M632",
           "O268",
-          "O501"
+          "O499"
         ]
       }
     },
@@ -3460,7 +3453,7 @@
           "M1239",
           "M868",
           "O268",
-          "O501"
+          "O500"
         ]
       }
     },
@@ -3743,7 +3736,7 @@
           "M945",
           "M634",
           "O268",
-          "O503"
+          "O501"
         ]
       }
     },
@@ -3782,7 +3775,7 @@
           "M1174",
           "M867",
           "O268",
-          "O502"
+          "O498"
         ]
       }
     },
@@ -3821,8 +3814,8 @@
           "M1018",
           "O268",
           "O307",
-          "O501",
-          "O502"
+          "O500",
+          "O501"
         ]
       }
     },
@@ -3864,7 +3857,7 @@
           "O498",
           "O499",
           "O500",
-          "O503"
+          "O501"
         ]
       }
     },
@@ -4031,7 +4024,7 @@
           "O268",
           "I112",
           "O500",
-          "O503"
+          "O501"
         ]
       }
     }
