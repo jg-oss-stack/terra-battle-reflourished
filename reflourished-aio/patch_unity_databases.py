@@ -28,23 +28,25 @@ OUT_UNITY3D = Path(r"d:\Terra Battle server\reflourished-aio\patched_data.unity3
 BUDDYDB_JSON = Path(r"d:\Terra Battle server\reTB\tb_server\data\buddydb_full.json")
 
 # (new_buddy_id, src_buddy_id, new_skill_id, skill_name, range_label, new_range, new_sx, new_sy, new_power, new_spower)
+# Strictly contiguous 498..513 right after original 1..497 so idx == ID - 1 for every buddy!
+# All 16 use appended Reforged skills 3842..3857 (zero stock skills touched!).
 REFORGED_SPECS = [
-    (500,   3, 3842, "Peta Heal",       "Area (1)",        1, 1, 1, 4.0,  None),
-    (501,   5, 3843, "Tera Heal (All)", "All",             1, 5, 7, 3.5,  None),
-    (502,  13, 3844, "Exa Inferno",     "All",             1, 5, 7, 3.2,  None),
-    (503,  19, 3845, "Exa Glacier",     "All",             1, 5, 7, 3.2,  None),
-    (504,  25, 3846, "Exa Lightning",   "All",             1, 5, 7, 3.2,  None),
-    (505,  31, 3847, "Exa Abyss",       "All",             1, 5, 7, 3.2,  None),
-    (506,  45, 3848, "Exasword",        "Pincer Area (1)", 3, 1, 1, 4.4,  None),
-    (507,  46, 3849, "Exaspear",        "Pincer Area (1)", 3, 1, 1, 4.4,  None),
-    (508,  47, 3850, "Exabow",          "Pincer Area (1)", 3, 1, 1, 4.4,  None),
-    (509, 262, 3851, "Exa Rake",        "Area (2)",        1, 2, 2, 3.2,  None),
-    (510, 303, 3852, "Exasword Ω",      "Pincer Area (2)", 3, 2, 2, 4.5,  None),
-    (511, 304, 3853, "Exaspear Ω",      "Pincer Area (2)", 3, 2, 2, 4.5,  None),
-    (512, 305, 3854, "Exabow Ω",        "Pincer Area (2)", 3, 2, 2, 4.5,  None),
-    (513, 101, 3855, "Exa Holy",        "Pincer Area (2)", 3, 2, 2, 4.5,  None),
-    (514, 105, 3856, "Exa Axion",       "Pincer Area (2)", 3, 2, 2, 4.5,  None),
-    (515, 307, 3857, "Exa Footwork",    "Chain",           0, 0, 0, None, 0.75),
+    (498,   3, 3842, "Peta Heal",       "Area (1)",        1, 1, 1, 4.0,  None),
+    (499,   5, 3843, "Tera Heal (All)", "All",             1, 5, 7, 3.5,  None),
+    (500,  13, 3844, "Exa Inferno",     "All",             1, 5, 7, 3.2,  None),
+    (501,  19, 3845, "Exa Glacier",     "All",             1, 5, 7, 3.2,  None),
+    (502,  25, 3846, "Exa Lightning",   "All",             1, 5, 7, 3.2,  None),
+    (503,  31, 3847, "Exa Abyss",       "All",             1, 5, 7, 3.2,  None),
+    (504,  45, 3848, "Exasword",        "Pincer Area (1)", 3, 1, 1, 4.4,  None),
+    (505,  46, 3849, "Exaspear",        "Pincer Area (1)", 3, 1, 1, 4.4,  None),
+    (506,  47, 3850, "Exabow",          "Pincer Area (1)", 3, 1, 1, 4.4,  None),
+    (507, 262, 3851, "Exa Rake",        "Area (2)",        1, 2, 2, 3.2,  None),
+    (508, 303, 3852, "Exasword X",      "Pincer Area (2)", 3, 2, 2, 4.5,  None),
+    (509, 304, 3853, "Exaspear X",      "Pincer Area (2)", 3, 2, 2, 4.5,  None),
+    (510, 305, 3854, "Exabow X",        "Pincer Area (2)", 3, 2, 2, 4.5,  None),
+    (511, 101, 3855, "Exa Holy",        "Pincer Area (2)", 3, 2, 2, 4.5,  None),
+    (512, 105, 3856, "Exa Axion",       "Pincer Area (2)", 3, 2, 2, 4.5,  None),
+    (513, 307, 3857, "Exa Footwork",    "Chain",           0, 0, 0, None, 0.75),
 ]
 
 LANGS = ("en", "ja", "fr", "de", "es", "zh_tw")
@@ -144,41 +146,43 @@ def main() -> None:
     b_footer = bb[boff:]  # typeName array (720 bytes)
     assert len(b_footer) == 720, f"Unexpected BuddyDatabase footer len {len(b_footer)}"
 
-    # 3. Build appended SkillData & BuddyDatabase binary chunks
-    new_skill_bytes = bytearray()
+    # 3. Build updated SkillData (supporting both in-place overwrite <= 3841 and append > 3841)
+    #    & appended BuddyDatabase binary chunks
     new_buddy_bytes = bytearray()
     new_buddydb_entries = []
-
     rarity_map = {2: "D", 3: "C", 4: "B", 5: "A", 6: "S", 7: "SS", 8: "Z"}
 
-    for (new_bid, src_bid, new_sid, sk_name, rng_lbl, new_rng, new_sx, new_sy, new_pow, new_spow) in REFORGED_SPECS:
+    # Track next appended skill ID
+    appended_skills: dict[int, tuple] = {}
+    in_place_skills: dict[int, tuple] = {}
+
+    for (new_bid, src_bid, target_sid, sk_name, rng_lbl, new_rng, new_sx, new_sy, new_pow, new_spow) in REFORGED_SPECS:
         src_b = parsed_buddies[src_bid]
         src_sid = src_b["vals"][26]
         src_hdr, src_sname, src_sdesc, src_srng, src_stail = parsed_skills[src_sid]
 
-        # Build Reforged skill record
-        sk_loc_name = {lang: sk_name for lang in LANGS}
-        sk_loc_rng = {lang: rng_lbl for lang in LANGS}
-        sk_loc_desc = {
-            lang: (f"{src_sdesc.get('en', '')} [Reforged Superior Tier]").strip()
-            for lang in LANGS
-        }
-        stail = list(src_stail)
-        stail[2] = new_rng
-        stail[5] = new_sx
-        stail[6] = new_sy
-        if new_pow is not None:
-            stail[8] = float(new_pow)
-        if new_spow is not None:
-            stail[9] = float(new_spow)
+        if target_sid != src_sid:
+            sk_loc_name = {lang: sk_name for lang in LANGS}
+            sk_loc_rng = {lang: rng_lbl for lang in LANGS}
+            sk_loc_desc = {
+                lang: (f"{src_sdesc.get('en', '')} (Reforged Superior Tier)").strip()
+                for lang in LANGS
+            }
+            stail = list(src_stail)
+            stail[2] = new_rng
+            stail[5] = new_sx
+            stail[6] = new_sy
+            if new_pow is not None:
+                stail[8] = float(new_pow)
+            if new_spow is not None:
+                stail[9] = float(new_spow)
+            rec_tuple = (src_hdr, sk_loc_name, sk_loc_desc, sk_loc_rng, stail)
+            if target_sid <= s_count:
+                in_place_skills[target_sid] = rec_tuple
+            else:
+                appended_skills[target_sid] = rec_tuple
 
-        new_skill_bytes += struct.pack("<9i", *src_hdr)
-        new_skill_bytes += write_loc(sk_loc_name, fwd)
-        new_skill_bytes += write_loc(sk_loc_desc, fwd)
-        new_skill_bytes += write_loc(sk_loc_rng, fwd)
-        new_skill_bytes += struct.pack("<8i2f4i", *stail)
-
-        # Build Reforged buddy record (same art ImageID, +25% stats, new_sid)
+        # Build Reforged buddy record (same art ImageID, +25% stats, target_sid)
         orig_en = src_b["name"]["en"]
         ref_en = f"{orig_en} Reforged"
         ref_ja = f"{src_b['name'].get('ja') or orig_en}・改"
@@ -196,13 +200,12 @@ def main() -> None:
         }
         bvals = list(src_b["vals"])
         bvals[0] = new_bid
-        bvals[1] = 9000 + new_bid  # SortID
-        # Boost ATK/DEF/SATK/SDEF min (11..14) and max (16..19) by +25%; keep BOOST (15, 20)
+        bvals[1] = 506 + (new_bid - 498)  # Contiguous SortID right after max original 505
         for si in (11, 12, 13, 14, 16, 17, 18, 19):
             bvals[si] = boost25(bvals[si])
-        bvals[26] = new_sid  # skillID
-        bvals[27] = 0        # evolveID (already pinnacle)
-        bvals[28] = 0        # coinsToEvolve
+        bvals[26] = target_sid  # skillID
+        bvals[27] = 0           # evolveID
+        bvals[28] = 0           # coinsToEvolve
 
         btail = list(src_b["tail"])
         btail[0] = 1  # DropLevel = 1
@@ -228,10 +231,29 @@ def main() -> None:
             "items": [0, 0, 0],
             "same_bonus_bias": btail[1],
         })
-        print(f"  + Buddy {new_bid} [{rarity_map.get(bvals[4])}] {ref_en:28s} img={bvals[10]:3d} max={bvals[16:21]} -> sk={new_sid} {sk_name} ({rng_lbl}, pow={stail[8]:.1f})")
+        print(f"  + Buddy {new_bid} [{rarity_map.get(bvals[4])}] {ref_en:28s} img={bvals[10]:3d} max={bvals[16:21]} -> sk={target_sid} {sk_name} ({rng_lbl})")
+
+    # Serialize full SkillData (1..max_sid) cleanly
+    max_sid = max([s_count] + list(appended_skills.keys()))
+    all_skill_bytes = bytearray()
+    for sid in range(1, max_sid + 1):
+        if sid in in_place_skills:
+            hdr, nm, ds, rn, tl = in_place_skills[sid]
+        elif sid in appended_skills:
+            hdr, nm, ds, rn, tl = appended_skills[sid]
+        elif sid in parsed_skills:
+            hdr, nm, ds, rn, tl = parsed_skills[sid]
+        else:
+            # Fill any gap (e.g. 3843, 3844) with a safe copy of skill 1
+            hdr, nm, ds, rn, tl = parsed_skills[1]
+        all_skill_bytes += struct.pack("<9i", *hdr)
+        all_skill_bytes += write_loc(nm, fwd)
+        all_skill_bytes += write_loc(ds, fwd)
+        all_skill_bytes += write_loc(rn, fwd)
+        all_skill_bytes += struct.pack("<8i2f4i", *tl)
 
     # 4. Write patched raw blobs back into UnityPy and save data.unity3d
-    new_s_blob = s_header + struct.pack("<i", s_count + len(REFORGED_SPECS)) + sb[36:] + bytes(new_skill_bytes)
+    new_s_blob = s_header + struct.pack("<i", max_sid) + bytes(all_skill_bytes)
     new_b_blob = b_header + struct.pack("<i", b_count + len(REFORGED_SPECS)) + bb[36:boff] + bytes(new_buddy_bytes) + b_footer
 
     skill_obj.set_raw_data(new_s_blob)
@@ -249,7 +271,7 @@ def main() -> None:
     rt_bb = next(o for o in rt_env.objects if o.assets_file.name == "resources.assets" and o.path_id == 13474).get_raw_data()
     rt_sc = struct.unpack_from("<i", rt_sb, 32)[0]
     rt_bc = struct.unpack_from("<i", rt_bb, 32)[0]
-    assert rt_sc == 3841 + len(REFORGED_SPECS), f"RT SkillData count mismatch: {rt_sc}"
+    assert rt_sc == max_sid, f"RT SkillData count mismatch: {rt_sc}"
     assert rt_bc == 497 + len(REFORGED_SPECS), f"RT BuddyDatabase count mismatch: {rt_bc}"
     # Walk every record to verify 0-byte alignment
     o = 36
@@ -276,8 +298,7 @@ def main() -> None:
 
     # 6. Update reTB/tb_server/data/buddydb_full.json
     bdb = json.loads(BUDDYDB_JSON.read_text(encoding="utf-8"))
-    existing_ids = {e["buddy_id"] for e in bdb["data"]}
-    bdb["data"] = [e for e in bdb["data"] if e["buddy_id"] < 500]
+    bdb["data"] = [e for e in bdb["data"] if e["buddy_id"] < 498]
     bdb["data"].extend(new_buddydb_entries)
     BUDDYDB_JSON.write_text(json.dumps(bdb, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Updated {BUDDYDB_JSON} -> {len(bdb['data'])} total buddies")

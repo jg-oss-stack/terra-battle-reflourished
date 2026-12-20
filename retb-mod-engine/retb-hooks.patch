@@ -40,7 +40,7 @@ index 97b3cd4..b8be9c7 100644
  
      # Cap the per-worker sync-handler threadpool if configured. Runs inside the
 diff --git a/tb_server/data/buddydb_full.json b/tb_server/data/buddydb_full.json
-index e8b8195..d46947c 100644
+index e8b8195..805b70c 100644
 --- a/tb_server/data/buddydb_full.json
 +++ b/tb_server/data/buddydb_full.json
 @@ -1 +1,13039 @@
@@ -12474,7 +12474,7 @@ index e8b8195..d46947c 100644
 +      "same_bonus_bias": 1
 +    },
 +    {
-+      "buddy_id": 500,
++      "buddy_id": 498,
 +      "name": {
 +        "en": "Whitewyrm Wand Reforged",
 +        "ja": "白竜の杖・改",
@@ -12499,7 +12499,7 @@ index e8b8195..d46947c 100644
 +      "same_bonus_bias": 1
 +    },
 +    {
-+      "buddy_id": 501,
++      "buddy_id": 499,
 +      "name": {
 +        "en": "White Lamp Reforged",
 +        "ja": "白のランプ・改",
@@ -12524,7 +12524,7 @@ index e8b8195..d46947c 100644
 +      "same_bonus_bias": 1
 +    },
 +    {
-+      "buddy_id": 502,
++      "buddy_id": 500,
 +      "name": {
 +        "en": "Staff of Apollo Reforged",
 +        "ja": "アポロンの杖・改",
@@ -12549,7 +12549,7 @@ index e8b8195..d46947c 100644
 +      "same_bonus_bias": 1
 +    },
 +    {
-+      "buddy_id": 503,
++      "buddy_id": 501,
 +      "name": {
 +        "en": "Staff of Poseidon Reforged",
 +        "ja": "ポセイドンの杖・改",
@@ -12574,7 +12574,7 @@ index e8b8195..d46947c 100644
 +      "same_bonus_bias": 1
 +    },
 +    {
-+      "buddy_id": 504,
++      "buddy_id": 502,
 +      "name": {
 +        "en": "Staff of Zeus Reforged",
 +        "ja": "セレネーの杖・改",
@@ -12599,7 +12599,7 @@ index e8b8195..d46947c 100644
 +      "same_bonus_bias": 1
 +    },
 +    {
-+      "buddy_id": 505,
++      "buddy_id": 503,
 +      "name": {
 +        "en": "Staff of Chaos Reforged",
 +        "ja": "カオスの杖・改",
@@ -12624,7 +12624,7 @@ index e8b8195..d46947c 100644
 +      "same_bonus_bias": 1
 +    },
 +    {
-+      "buddy_id": 506,
++      "buddy_id": 504,
 +      "name": {
 +        "en": "Ragnarok Reforged",
 +        "ja": "ラグナロク・改",
@@ -12649,7 +12649,7 @@ index e8b8195..d46947c 100644
 +      "same_bonus_bias": 1
 +    },
 +    {
-+      "buddy_id": 507,
++      "buddy_id": 505,
 +      "name": {
 +        "en": "Rune Reforged",
 +        "ja": "ルーン・改",
@@ -12674,7 +12674,7 @@ index e8b8195..d46947c 100644
 +      "same_bonus_bias": 1
 +    },
 +    {
-+      "buddy_id": 508,
++      "buddy_id": 506,
 +      "name": {
 +        "en": "Bow of Genji Reforged",
 +        "ja": "源氏の弓・改",
@@ -12699,7 +12699,7 @@ index e8b8195..d46947c 100644
 +      "same_bonus_bias": 1
 +    },
 +    {
-+      "buddy_id": 509,
++      "buddy_id": 507,
 +      "name": {
 +        "en": "Celestial Envoy Reforged",
 +        "ja": "神獣の遣い・改",
@@ -12724,7 +12724,7 @@ index e8b8195..d46947c 100644
 +      "same_bonus_bias": 1
 +    },
 +    {
-+      "buddy_id": 510,
++      "buddy_id": 508,
 +      "name": {
 +        "en": "Grand Ragnarok Reforged",
 +        "ja": "グラン・ラグナロク・改",
@@ -12749,7 +12749,7 @@ index e8b8195..d46947c 100644
 +      "same_bonus_bias": 1
 +    },
 +    {
-+      "buddy_id": 511,
++      "buddy_id": 509,
 +      "name": {
 +        "en": "Grand Rune Reforged",
 +        "ja": "グラン・ルーン・改",
@@ -12774,7 +12774,7 @@ index e8b8195..d46947c 100644
 +      "same_bonus_bias": 1
 +    },
 +    {
-+      "buddy_id": 512,
++      "buddy_id": 510,
 +      "name": {
 +        "en": "Holy Bow of Genji Reforged",
 +        "ja": "源氏の神弓・改",
@@ -12799,7 +12799,7 @@ index e8b8195..d46947c 100644
 +      "same_bonus_bias": 1
 +    },
 +    {
-+      "buddy_id": 513,
++      "buddy_id": 511,
 +      "name": {
 +        "en": "Holy Dragon Z Reforged",
 +        "ja": "ホーリードラゴンZ・改",
@@ -12824,7 +12824,7 @@ index e8b8195..d46947c 100644
 +      "same_bonus_bias": 1
 +    },
 +    {
-+      "buddy_id": 514,
++      "buddy_id": 512,
 +      "name": {
 +        "en": "Axion Dragon Z Reforged",
 +        "ja": "ヒッグスドラゴンZ・改",
@@ -12849,7 +12849,7 @@ index e8b8195..d46947c 100644
 +      "same_bonus_bias": 1
 +    },
 +    {
-+      "buddy_id": 515,
++      "buddy_id": 513,
 +      "name": {
 +        "en": "Star Master Reforged",
 +        "ja": "スピードマスター・改",
@@ -13266,7 +13266,7 @@ index 7c198f8..1b8f864 100644
      exp_bonus = additional_exp * lucky_pct // 100
  
 diff --git a/tb_server/handlers/userdata/buddy_consts.py b/tb_server/handlers/userdata/buddy_consts.py
-index 7da644c..2e5def3 100644
+index 7da644c..cbc6ffc 100644
 --- a/tb_server/handlers/userdata/buddy_consts.py
 +++ b/tb_server/handlers/userdata/buddy_consts.py
 @@ -117,7 +117,14 @@ BUDDY_TRUTH_IDS = [
@@ -13274,12 +13274,12 @@ index 7da644c..2e5def3 100644
      305, 306, 307, 371, 372, 373, 374, 377, 378, 379, 380, 410, 411, 412, 413, 414,
      415,
 +    # Reflourished Reforged SS & Z Companions (rare lower-weight chase pulls)
-+    500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511, 512, 513, 514, 515,
++    498, 499, 500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511, 512, 513,
  ]
 +
-+# Reflourished Reforged companions (IDs 500..515) drop at 0.35x relative weight
++# Reflourished Reforged companions (IDs 498..513) drop at 0.35x relative weight
 +# inside their rarity bucket (SS / Z) so they remain rare chase pulls.
-+REFORGED_BUDDY_IDS: "frozenset[int]" = frozenset(range(500, 516))
++REFORGED_BUDDY_IDS: "frozenset[int]" = frozenset(range(498, 514))
 +REFORGED_BUDDY_WEIGHT: float = 0.35
  # Companions of Fellowship pool: the full in-game wiki listing (Companions of
  # Fellowship page), four rarity classes: A=26, B=38, C=41, D=40 = 145 buddies,
