@@ -1,22 +1,22 @@
 {
   "id": "reflourished_arena",
-  "name": "Reflourished Arena & Eidolon Super Bosses",
-  "version": "1.1.0",
+  "name": "Reflourished Arena, Towers & Eidolon Overhaul",
+  "version": "1.2.0",
   "author": "Reflourished Team",
-  "description": "Overhauls Arena Special Quests (9100-9102) AND all 12 Eidolon Forest quests (4100-4111) into solo Reflourished Endgame Super Bosses with Z Companions, Rare Helices/Materials, and Playable Eidolon Λ / Boss Λ / Collab Guardians!",
+  "description": "Complete solo endgame overhaul: Arena Challenges (9100-9102), all 12 Eidolon Super Bosses (4100-4111), all 4 Towers of Temptation (9010-9013), Quick Farm Quests (3200-3202, 3300, 8018), Captive Golem (2008) & Jade Dragon (2004) — preserving all original unique drops!",
   "enabled": true,
   "priority": 450,
   "news": [
     {
-      "title": "NEW: Reflourished Arena & 12 Eidolon Super Bosses!",
-      "title_ja": "新イベント：Reflourished アリーナ＆召喚獣スーパーボス12戦！",
+      "title": "MEGA UPDATE: Arena, Towers, Eidolons & Classic Events Overhauled!",
+      "title_ja": "大型アップデート：アリーナ・誘惑の塔・召喚獣12戦・イベント全面強化！",
       "date": "2026-12-20",
       "lines": [
-        "All 3 Melting Pot Raids (9100-9102) AND all 12 Eidolon Forest Bosses (4100-4111) have been overhauled for solo play!",
-        "Arena 9100 (Companion & Core Vault): Animata Cores, Tickets, Healing Puppet A, Ribbon, Ragnarok, Holy/Axion/Primordial Dragon Z.",
-        "Arena 9101 (Job & Recode Material Vault): Serenity Shoot, Orichalcum, Dark Matter, Solar Ring, Tears, Particles & all Helices.",
-        "Arena 9102 (Collab Guardian Super Challenge): Suoh O, Camellia O, Primordial Dragon Z & playable Collab Guardians (Noctis, Zael, Calista, Echo, Nia, Lucia, Roland, Koh, Lew).",
-        "Eidolon Forest 4100-4111 (12 Solo Super Bosses): Farm Grand Ragnarok, Grand Rune, Holy Bow of Genji, Eternity Hourglass, Star Master, Bahamut/Leviathan/Odin O, AND recruitable Eidolon Λ & Boss Λ units (Artemis Λ, Chaos Λ, Valkyrie Λ, Lamia Λ, Raijin Λ, Phoenix Λ, Apollo Λ, Selene Λ, Shin'en Λ, Mutoh Λ, Joker Λ)!"
+        "All original unique drops & recruits are 100% preserved — filler chests upgraded across every mode!",
+        "Arena 9100-9102: Companion & Core Vault, Rare Job/Recode Material Vault & Collab Guardian Super Challenge.",
+        "Eidolon Forest 4100-4111: 12 Solo Super Bosses dropping top Z Companions + recruitable Eidolon Λ & Boss Λ units.",
+        "Tower of Temptation 9010-9013: Alika (Luck/Treasure), Gugba (Physical Z-Gear), Bajanna (10k Coins & Helices), Zeera (Magic Z-Companions).",
+        "Quick Farm & Classic Events: Blade Falcon/Bone Killer/Ethereal, KINO World, 8-Bit Rush, Captive Golem (2008) & Jade Dragon (2004) all upgraded with Tickets, Metal Minion AA, Cores & Z rewards!"
       ]
     }
   ],
@@ -27,12 +27,42 @@
       "monsters": [],
       "coins": 2500,
       "tiers": {
-        "A": ["C1500", "I181", "I50"],
-        "B": ["C2000", "I181", "I112"],
-        "C": ["I112", "O77", "O79", "O80", "O81"],
-        "D": ["O45", "O46", "O47", "O254", "O262"],
-        "Luck80": ["O101", "O105", "O262", "O45"],
-        "Luck100": ["O101", "O105", "O268", "O47"]
+        "A": [
+          "C1500",
+          "I181",
+          "I50"
+        ],
+        "B": [
+          "C2000",
+          "I181",
+          "I112"
+        ],
+        "C": [
+          "I112",
+          "O77",
+          "O79",
+          "O80",
+          "O81"
+        ],
+        "D": [
+          "O45",
+          "O46",
+          "O47",
+          "O254",
+          "O262"
+        ],
+        "Luck80": [
+          "O101",
+          "O105",
+          "O262",
+          "O45"
+        ],
+        "Luck100": [
+          "O101",
+          "O105",
+          "O268",
+          "O47"
+        ]
       }
     },
     "9101-*": {
@@ -41,12 +71,43 @@
       "monsters": [],
       "coins": 2500,
       "tiers": {
-        "A": ["I1", "I26", "I27", "I164"],
-        "B": ["I18", "I19", "I20", "I21"],
-        "C": ["I22", "I23", "I24", "I25"],
-        "D": ["I93", "I94", "I132", "I137"],
-        "Luck80": ["I93", "I94", "I132", "I137", "I164"],
-        "Luck100": ["I181", "I112", "I137", "I26"]
+        "A": [
+          "I1",
+          "I26",
+          "I27",
+          "I164"
+        ],
+        "B": [
+          "I18",
+          "I19",
+          "I20",
+          "I21"
+        ],
+        "C": [
+          "I22",
+          "I23",
+          "I24",
+          "I25"
+        ],
+        "D": [
+          "I93",
+          "I94",
+          "I132",
+          "I137"
+        ],
+        "Luck80": [
+          "I93",
+          "I94",
+          "I132",
+          "I137",
+          "I164"
+        ],
+        "Luck100": [
+          "I181",
+          "I112",
+          "I137",
+          "I26"
+        ]
       }
     },
     "9102-*": {
@@ -55,144 +116,968 @@
       "monsters": [],
       "coins": 5000,
       "tiers": {
-        "A": ["C3000", "I181", "I112"],
-        "B": ["I181", "I112", "O269", "O270"],
-        "C": ["O101", "O105", "O269", "O270"],
-        "D": ["M1080", "M596", "M597", "M736"],
-        "Luck80": ["M918", "M718", "M1262", "M1264", "M1266"],
-        "Luck100": ["M1080", "M918", "M1262", "O268"]
+        "A": [
+          "C3000",
+          "I181",
+          "I112"
+        ],
+        "B": [
+          "I181",
+          "I112",
+          "O269",
+          "O270"
+        ],
+        "C": [
+          "O101",
+          "O105",
+          "O269",
+          "O270"
+        ],
+        "D": [
+          "M1080",
+          "M596",
+          "M597",
+          "M736"
+        ],
+        "Luck80": [
+          "M918",
+          "M718",
+          "M1262",
+          "M1264",
+          "M1266"
+        ],
+        "Luck100": [
+          "M1080",
+          "M918",
+          "M1262",
+          "O268"
+        ]
       }
     },
     "4100-*": {
-      "items": [], "companions": [], "monsters": [], "coins": 4000,
+      "items": [],
+      "companions": [],
+      "monsters": [],
+      "coins": 4000,
       "tiers": {
-        "A": ["C3000", "I181", "I112"],
-        "B": ["I93", "I94", "I181"],
-        "C": ["O305", "O290", "O291"],
-        "D": ["O305", "O101", "O293"],
-        "Luck80": ["M943", "O305", "O101"],
-        "Luck100": ["M943", "O268", "O307"]
+        "A": [
+          "C3000",
+          "I181",
+          "I112"
+        ],
+        "B": [
+          "I93",
+          "I94",
+          "I181"
+        ],
+        "C": [
+          "O305",
+          "O290",
+          "O291"
+        ],
+        "D": [
+          "O305",
+          "O101",
+          "O293"
+        ],
+        "Luck80": [
+          "M943",
+          "O305",
+          "O101"
+        ],
+        "Luck100": [
+          "M943",
+          "O268",
+          "O307"
+        ]
       }
     },
     "4101-*": {
-      "items": [], "companions": [], "monsters": [], "coins": 4000,
+      "items": [],
+      "companions": [],
+      "monsters": [],
+      "coins": 4000,
       "tiers": {
-        "A": ["C3000", "I181", "I112"],
-        "B": ["I132", "I137", "I181"],
-        "C": ["O304", "O274", "O278"],
-        "D": ["O304", "O105", "O306"],
-        "Luck80": ["M964", "O304", "O105"],
-        "Luck100": ["M964", "O268", "O306"]
+        "A": [
+          "C3000",
+          "I181",
+          "I112"
+        ],
+        "B": [
+          "I132",
+          "I137",
+          "I181"
+        ],
+        "C": [
+          "O304",
+          "O274",
+          "O278"
+        ],
+        "D": [
+          "O304",
+          "O105",
+          "O306"
+        ],
+        "Luck80": [
+          "M964",
+          "O304",
+          "O105"
+        ],
+        "Luck100": [
+          "M964",
+          "O268",
+          "O306"
+        ]
       }
     },
     "4102-*": {
-      "items": [], "companions": [], "monsters": [], "coins": 4000,
+      "items": [],
+      "companions": [],
+      "monsters": [],
+      "coins": 4000,
       "tiers": {
-        "A": ["C3000", "I181", "I112"],
-        "B": ["I93", "I137", "I181"],
-        "C": ["O303", "O277", "O308"],
-        "D": ["O303", "O101", "O308"],
-        "Luck80": ["M963", "O303", "O277"],
-        "Luck100": ["M963", "O268", "O303"]
+        "A": [
+          "C3000",
+          "I181",
+          "I112"
+        ],
+        "B": [
+          "I93",
+          "I137",
+          "I181"
+        ],
+        "C": [
+          "O303",
+          "O277",
+          "O308"
+        ],
+        "D": [
+          "O303",
+          "O101",
+          "O308"
+        ],
+        "Luck80": [
+          "M963",
+          "O303",
+          "O277"
+        ],
+        "Luck100": [
+          "M963",
+          "O268",
+          "O303"
+        ]
       }
     },
     "4103-*": {
-      "items": [], "companions": [], "monsters": [], "coins": 4000,
+      "items": [],
+      "companions": [],
+      "monsters": [],
+      "coins": 4000,
       "tiers": {
-        "A": ["C3000", "I181", "I50"],
-        "B": ["I26", "I27", "I164"],
-        "C": ["O276", "O271", "O279"],
-        "D": ["O276", "O306", "O105"],
-        "Luck80": ["M945", "O276", "O306"],
-        "Luck100": ["M945", "M634", "O268"]
+        "A": [
+          "C3000",
+          "I181",
+          "I50"
+        ],
+        "B": [
+          "I26",
+          "I27",
+          "I164"
+        ],
+        "C": [
+          "O276",
+          "O271",
+          "O279"
+        ],
+        "D": [
+          "O276",
+          "O306",
+          "O105"
+        ],
+        "Luck80": [
+          "M945",
+          "O276",
+          "O306"
+        ],
+        "Luck100": [
+          "M945",
+          "M634",
+          "O268"
+        ]
       }
     },
     "4104-*": {
-      "items": [], "companions": [], "monsters": [], "coins": 4000,
+      "items": [],
+      "companions": [],
+      "monsters": [],
+      "coins": 4000,
       "tiers": {
-        "A": ["C3500", "I181", "I112"],
-        "B": ["I93", "I94", "I132"],
-        "C": ["O307", "O281", "O272"],
-        "D": ["O307", "O101", "O304"],
-        "Luck80": ["M994", "O307", "O304"],
-        "Luck100": ["M994", "M633", "O268"]
+        "A": [
+          "C3500",
+          "I181",
+          "I112"
+        ],
+        "B": [
+          "I93",
+          "I94",
+          "I132"
+        ],
+        "C": [
+          "O307",
+          "O281",
+          "O272"
+        ],
+        "D": [
+          "O307",
+          "O101",
+          "O304"
+        ],
+        "Luck80": [
+          "M994",
+          "O307",
+          "O304"
+        ],
+        "Luck100": [
+          "M994",
+          "M633",
+          "O268"
+        ]
       }
     },
     "4105-*": {
-      "items": [], "companions": [], "monsters": [], "coins": 4000,
+      "items": [],
+      "companions": [],
+      "monsters": [],
+      "coins": 4000,
       "tiers": {
-        "A": ["C3500", "I181", "I112"],
-        "B": ["I94", "I137", "I164"],
-        "C": ["O275", "O274", "O295"],
-        "D": ["O275", "O303", "O101"],
-        "Luck80": ["M995", "O275", "O303"],
-        "Luck100": ["M995", "M632", "O268"]
+        "A": [
+          "C3500",
+          "I181",
+          "I112"
+        ],
+        "B": [
+          "I94",
+          "I137",
+          "I164"
+        ],
+        "C": [
+          "O275",
+          "O274",
+          "O295"
+        ],
+        "D": [
+          "O275",
+          "O303",
+          "O101"
+        ],
+        "Luck80": [
+          "M995",
+          "O275",
+          "O303"
+        ],
+        "Luck100": [
+          "M995",
+          "M632",
+          "O268"
+        ]
       }
     },
     "4106-*": {
-      "items": [], "companions": [], "monsters": [], "coins": 4500,
+      "items": [],
+      "companions": [],
+      "monsters": [],
+      "coins": 4500,
       "tiers": {
-        "A": ["C4000", "I181", "I112"],
-        "B": ["I132", "I137", "I181"],
-        "C": ["O306", "O278", "O291"],
-        "D": ["O306", "O307", "O105"],
-        "Luck80": ["M1174", "O306", "O307"],
-        "Luck100": ["M1174", "M867", "O268"]
+        "A": [
+          "C4000",
+          "I181",
+          "I112"
+        ],
+        "B": [
+          "I132",
+          "I137",
+          "I181"
+        ],
+        "C": [
+          "O306",
+          "O278",
+          "O291"
+        ],
+        "D": [
+          "O306",
+          "O307",
+          "O105"
+        ],
+        "Luck80": [
+          "M1174",
+          "O306",
+          "O307"
+        ],
+        "Luck100": [
+          "M1174",
+          "M867",
+          "O268"
+        ]
       }
     },
     "4107-*": {
-      "items": [], "companions": [], "monsters": [], "coins": 4500,
+      "items": [],
+      "companions": [],
+      "monsters": [],
+      "coins": 4500,
       "tiers": {
-        "A": ["C4000", "I181", "I112"],
-        "B": ["I93", "I137", "I181"],
-        "C": ["O304", "O276", "O279"],
-        "D": ["O304", "O305", "O101"],
-        "Luck80": ["M1239", "O304", "O305"],
-        "Luck100": ["M1239", "M868", "O268"]
+        "A": [
+          "C4000",
+          "I181",
+          "I112"
+        ],
+        "B": [
+          "I93",
+          "I137",
+          "I181"
+        ],
+        "C": [
+          "O304",
+          "O276",
+          "O279"
+        ],
+        "D": [
+          "O304",
+          "O305",
+          "O101"
+        ],
+        "Luck80": [
+          "M1239",
+          "O304",
+          "O305"
+        ],
+        "Luck100": [
+          "M1239",
+          "M868",
+          "O268"
+        ]
       }
     },
     "4108-*": {
-      "items": [], "companions": [], "monsters": [], "coins": 4500,
+      "items": [],
+      "companions": [],
+      "monsters": [],
+      "coins": 4500,
       "tiers": {
-        "A": ["C4000", "I181", "I112"],
-        "B": ["I26", "I27", "I137"],
-        "C": ["O297", "O298", "O303"],
-        "D": ["O298", "O308", "O105"],
-        "Luck80": ["M632", "M633", "O308"],
-        "Luck100": ["M867", "O268", "O303"]
+        "A": [
+          "C4000",
+          "I181",
+          "I112"
+        ],
+        "B": [
+          "I26",
+          "I27",
+          "I137"
+        ],
+        "C": [
+          "O297",
+          "O298",
+          "O303"
+        ],
+        "D": [
+          "O298",
+          "O308",
+          "O105"
+        ],
+        "Luck80": [
+          "M632",
+          "M633",
+          "O308"
+        ],
+        "Luck100": [
+          "M867",
+          "O268",
+          "O303"
+        ]
       }
     },
     "4109-*": {
-      "items": [], "companions": [], "monsters": [], "coins": 4500,
+      "items": [],
+      "companions": [],
+      "monsters": [],
+      "coins": 4500,
       "tiers": {
-        "A": ["C4000", "I181", "I112"],
-        "B": ["I93", "I94", "I132"],
-        "C": ["O299", "O300", "O305"],
-        "D": ["O300", "O307", "O101"],
-        "Luck80": ["M634", "M963", "O307"],
-        "Luck100": ["M868", "O268", "O305"]
+        "A": [
+          "C4000",
+          "I181",
+          "I112"
+        ],
+        "B": [
+          "I93",
+          "I94",
+          "I132"
+        ],
+        "C": [
+          "O299",
+          "O300",
+          "O305"
+        ],
+        "D": [
+          "O300",
+          "O307",
+          "O101"
+        ],
+        "Luck80": [
+          "M634",
+          "M963",
+          "O307"
+        ],
+        "Luck100": [
+          "M868",
+          "O268",
+          "O305"
+        ]
       }
     },
     "4110-*": {
-      "items": [], "companions": [], "monsters": [], "coins": 5000,
+      "items": [],
+      "companions": [],
+      "monsters": [],
+      "coins": 5000,
       "tiers": {
-        "A": ["C5000", "I181", "I112"],
-        "B": ["I132", "I137", "I181"],
-        "C": ["O301", "O302", "O306"],
-        "D": ["O302", "O303", "O304"],
-        "Luck80": ["M1018", "M867", "O306"],
-        "Luck100": ["M1018", "O268", "O307"]
+        "A": [
+          "C5000",
+          "I181",
+          "I112"
+        ],
+        "B": [
+          "I132",
+          "I137",
+          "I181"
+        ],
+        "C": [
+          "O301",
+          "O302",
+          "O306"
+        ],
+        "D": [
+          "O302",
+          "O303",
+          "O304"
+        ],
+        "Luck80": [
+          "M1018",
+          "M867",
+          "O306"
+        ],
+        "Luck100": [
+          "M1018",
+          "O268",
+          "O307"
+        ]
       }
     },
     "4111-*": {
-      "items": [], "companions": [], "monsters": [], "coins": 5000,
+      "items": [],
+      "companions": [],
+      "monsters": [],
+      "coins": 5000,
       "tiers": {
-        "A": ["C5000", "I181", "I112"],
-        "B": ["I132", "I137", "I181"],
-        "C": ["O303", "O304", "O305"],
-        "D": ["O306", "O307", "O308"],
-        "Luck80": ["M1018", "M868", "O308"],
-        "Luck100": ["M1018", "M867", "O268"]
+        "A": [
+          "C5000",
+          "I181",
+          "I112"
+        ],
+        "B": [
+          "I132",
+          "I137",
+          "I181"
+        ],
+        "C": [
+          "O303",
+          "O304",
+          "O305"
+        ],
+        "D": [
+          "O306",
+          "O307",
+          "O308"
+        ],
+        "Luck80": [
+          "M1018",
+          "M868",
+          "O308"
+        ],
+        "Luck100": [
+          "M1018",
+          "M867",
+          "O268"
+        ]
+      }
+    },
+    "9010-*": {
+      "items": [],
+      "companions": [],
+      "monsters": [],
+      "coins": 3500,
+      "tiers": {
+        "A": [
+          "C2500",
+          "I181",
+          "I112"
+        ],
+        "B": [
+          "I53",
+          "I54",
+          "I55",
+          "I56",
+          "I181"
+        ],
+        "C": [
+          "O21",
+          "O81",
+          "O254",
+          "O128"
+        ],
+        "D": [
+          "O21",
+          "O262",
+          "I112",
+          "O130"
+        ],
+        "Luck80": [
+          "O21",
+          "O262",
+          "O307",
+          "O128"
+        ],
+        "Luck100": [
+          "O21",
+          "O307",
+          "O268",
+          "I112"
+        ]
+      }
+    },
+    "9011-*": {
+      "items": [],
+      "companions": [],
+      "monsters": [],
+      "coins": 3500,
+      "tiers": {
+        "A": [
+          "C2500",
+          "I181",
+          "I112"
+        ],
+        "B": [
+          "I53",
+          "I54",
+          "I55",
+          "I56",
+          "I181"
+        ],
+        "C": [
+          "O36",
+          "O39",
+          "O45",
+          "O47"
+        ],
+        "D": [
+          "O36",
+          "O39",
+          "O303",
+          "O305"
+        ],
+        "Luck80": [
+          "O36",
+          "O303",
+          "O305",
+          "O128"
+        ],
+        "Luck100": [
+          "O39",
+          "O303",
+          "O308",
+          "O305"
+        ]
+      }
+    },
+    "9012-*": {
+      "items": [],
+      "companions": [],
+      "monsters": [],
+      "coins": 8000,
+      "tiers": {
+        "A": [
+          "C5000",
+          "I26",
+          "I27",
+          "I164"
+        ],
+        "B": [
+          "C7500",
+          "I53",
+          "I54",
+          "I55",
+          "I56"
+        ],
+        "C": [
+          "C10000",
+          "I93",
+          "I94",
+          "O37"
+        ],
+        "D": [
+          "C10000",
+          "I132",
+          "I137",
+          "O40"
+        ],
+        "Luck80": [
+          "O37",
+          "I93",
+          "I94",
+          "I132",
+          "O128"
+        ],
+        "Luck100": [
+          "O40",
+          "I137",
+          "I181",
+          "C10000"
+        ]
+      }
+    },
+    "9013-*": {
+      "items": [],
+      "companions": [],
+      "monsters": [],
+      "coins": 3500,
+      "tiers": {
+        "A": [
+          "C2500",
+          "I181",
+          "I112"
+        ],
+        "B": [
+          "I53",
+          "I54",
+          "I55",
+          "I56",
+          "I181"
+        ],
+        "C": [
+          "O70",
+          "O74",
+          "O46",
+          "O278"
+        ],
+        "D": [
+          "O70",
+          "O74",
+          "O304",
+          "O291"
+        ],
+        "Luck80": [
+          "O70",
+          "O304",
+          "O306",
+          "O128"
+        ],
+        "Luck100": [
+          "O74",
+          "O304",
+          "O306",
+          "O268"
+        ]
+      }
+    },
+    "3200-0": {
+      "items": [],
+      "companions": [],
+      "monsters": [],
+      "coins": 2000,
+      "tiers": {
+        "A": [
+          "C2000",
+          "I181",
+          "I50"
+        ],
+        "B": [
+          "I50",
+          "I112",
+          "I181"
+        ],
+        "C": [
+          "O128",
+          "O129",
+          "O130"
+        ],
+        "D": [
+          "M187",
+          "O130",
+          "I50",
+          "I112"
+        ],
+        "Luck80": [
+          "M187",
+          "O128",
+          "O129",
+          "O130"
+        ],
+        "Luck100": [
+          "M187",
+          "O130",
+          "I112",
+          "I181"
+        ]
+      }
+    },
+    "3201-0": {
+      "items": [],
+      "companions": [],
+      "monsters": [],
+      "coins": 2000,
+      "tiers": {
+        "A": [
+          "C2000",
+          "I181",
+          "I50"
+        ],
+        "B": [
+          "I50",
+          "I112",
+          "I181"
+        ],
+        "C": [
+          "O128",
+          "O129",
+          "O130"
+        ],
+        "D": [
+          "M583",
+          "O130",
+          "I50",
+          "I112"
+        ],
+        "Luck80": [
+          "M583",
+          "O128",
+          "O130",
+          "I112"
+        ],
+        "Luck100": [
+          "M583",
+          "O130",
+          "I112",
+          "I181"
+        ]
+      }
+    },
+    "3202-0": {
+      "items": [],
+      "companions": [],
+      "monsters": [],
+      "coins": 2000,
+      "tiers": {
+        "A": [
+          "C2000",
+          "I181",
+          "I50"
+        ],
+        "B": [
+          "I50",
+          "I112",
+          "I181"
+        ],
+        "C": [
+          "O128",
+          "O129",
+          "O130"
+        ],
+        "D": [
+          "M132",
+          "O130",
+          "I50",
+          "I112"
+        ],
+        "Luck80": [
+          "M132",
+          "O128",
+          "O129",
+          "O130"
+        ],
+        "Luck100": [
+          "M132",
+          "O130",
+          "I112",
+          "I181"
+        ]
+      }
+    },
+    "3300-0": {
+      "items": [],
+      "companions": [],
+      "monsters": [],
+      "coins": 3000,
+      "tiers": {
+        "A": [
+          "C3000",
+          "I181",
+          "I50"
+        ],
+        "B": [
+          "I112",
+          "I181",
+          "O130"
+        ],
+        "C": [
+          "O282",
+          "O283",
+          "O284",
+          "O285"
+        ],
+        "D": [
+          "O297",
+          "O298",
+          "O299",
+          "O300"
+        ],
+        "Luck80": [
+          "O301",
+          "O302",
+          "O298",
+          "O300"
+        ],
+        "Luck100": [
+          "O298",
+          "O300",
+          "O302",
+          "I112"
+        ]
+      }
+    },
+    "8018-0": {
+      "items": [],
+      "companions": [],
+      "monsters": [],
+      "coins": 3000,
+      "tiers": {
+        "A": [
+          "C3000",
+          "I181",
+          "I50"
+        ],
+        "B": [
+          "I112",
+          "I181",
+          "O130"
+        ],
+        "C": [
+          "O422",
+          "O423",
+          "O424"
+        ],
+        "D": [
+          "O286",
+          "O287",
+          "O288",
+          "O289"
+        ],
+        "Luck80": [
+          "O422",
+          "O423",
+          "O424",
+          "O289"
+        ],
+        "Luck100": [
+          "O422",
+          "O423",
+          "O424",
+          "O130"
+        ]
+      }
+    },
+    "2008-*": {
+      "items": [],
+      "companions": [],
+      "monsters": [],
+      "coins": 4000,
+      "tiers": {
+        "A": [
+          "C4000",
+          "I181",
+          "I112"
+        ],
+        "B": [
+          "I93",
+          "I94",
+          "I132",
+          "I137"
+        ],
+        "C": [
+          "O122",
+          "O124",
+          "O303",
+          "O304"
+        ],
+        "D": [
+          "O122",
+          "O124",
+          "O305",
+          "O306"
+        ],
+        "Luck80": [
+          "M805",
+          "O122",
+          "O124",
+          "O307"
+        ],
+        "Luck100": [
+          "M805",
+          "O308",
+          "O268",
+          "I112"
+        ]
+      }
+    },
+    "2004-0": {
+      "items": [],
+      "companions": [],
+      "monsters": [],
+      "coins": 5000,
+      "tiers": {
+        "A": [
+          "C5000",
+          "I181",
+          "I112"
+        ],
+        "B": [
+          "I93",
+          "I94",
+          "I132",
+          "I137"
+        ],
+        "C": [
+          "O396",
+          "O397",
+          "O101",
+          "O105"
+        ],
+        "D": [
+          "O396",
+          "O397",
+          "O303",
+          "O306"
+        ],
+        "Luck80": [
+          "O396",
+          "O397",
+          "O268",
+          "O307"
+        ],
+        "Luck100": [
+          "O396",
+          "O397",
+          "O268",
+          "O308"
+        ]
       }
     }
   }
