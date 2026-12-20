@@ -25,6 +25,7 @@ from tb_server.modules.reflourished import (
     get_external_mods_dir,
     mod_manager,
 )
+from tb_server.modules.sweep import list_sweepable_stages, run_sweep
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/reflourished", tags=["reflourished"])
@@ -37,6 +38,12 @@ class ToggleBody(BaseModel):
 class OtaConfigBody(BaseModel):
     manifest_url: str | None = None
     enabled: bool | None = None
+
+
+class SweepBody(BaseModel):
+    chapter: int
+    section: int
+    count: int = 1
 
 
 def _reload_all() -> dict[str, Any]:
@@ -109,6 +116,18 @@ def reflourished_ota_check() -> dict[str, Any]:
     if res.get("updated") or res.get("removed"):
         _reload_all()
     return {"ota": res, "status": _status_payload()}
+
+
+@router.get("/api/sweep/stages")
+def reflourished_sweep_stages() -> dict[str, Any]:
+    """List cleared stages available for Auto-Clear / Sweep."""
+    return list_sweepable_stages()
+
+
+@router.post("/api/sweep/run")
+def reflourished_sweep_run(body: SweepBody) -> dict[str, Any]:
+    """Execute 1..10 instant Auto-Clear / Sweep runs on a cleared stage."""
+    return run_sweep(body.chapter, body.section, body.count)
 
 
 _HTML_PAGE = """<!DOCTYPE html>

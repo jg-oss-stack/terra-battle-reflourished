@@ -13,7 +13,10 @@
     "summative_luck_cap": 50,
     "trading_post_daily_rotation": true,
     "trading_post_price_scale": 0.25,
-    "trading_post_max_core_cost": 800
+    "trading_post_max_core_cost": 800,
+    "free_stamina_refill": true,
+    "free_energy_per_refill": 0,
+    "daily_compensation_energy": 500
   },
   "server_settings": {
     "enable_licensed_collabs": true,

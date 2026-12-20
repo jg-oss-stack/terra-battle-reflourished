@@ -682,6 +682,24 @@ class ReflourishedModManager:
         except (TypeError, ValueError):
             return 0
 
+    def qol_free_stamina_refill(self) -> bool:
+        """Whether Shop -> Restore Stamina is completely free (0 Energy)."""
+        return bool(self._qol_value("free_stamina_refill", False))
+
+    def qol_free_energy_per_refill(self) -> int:
+        """Free Energy granted when tapping Restore Stamina / Buy Energy (0 = none)."""
+        try:
+            return max(0, int(self._qol_value("free_energy_per_refill", 0)))
+        except (TypeError, ValueError):
+            return 0
+
+    def qol_daily_compensation_energy(self) -> int:
+        """Override Daily Compensation inbox gift Energy (0 = stock default)."""
+        try:
+            return max(0, int(self._qol_value("daily_compensation_energy", 0)))
+        except (TypeError, ValueError):
+            return 0
+
     def apply_server_settings(self) -> None:
         """Apply safe boolean/config toggles (e.g. collabs, retired events) to settings."""
         allowed = {

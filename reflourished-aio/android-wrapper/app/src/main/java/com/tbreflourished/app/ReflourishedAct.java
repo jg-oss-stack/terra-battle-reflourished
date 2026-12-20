@@ -1,6 +1,7 @@
 package com.tbreflourished.app;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -18,19 +19,32 @@ import android.view.InputEvent;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.ScrollView;
+import android.widget.Spinner;
 import android.widget.TextView;
 
 import com.chaquo.python.PyObject;
 import com.chaquo.python.Python;
 import com.chaquo.python.android.AndroidPlatform;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.lang.reflect.Constructor;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -421,6 +435,155 @@ public final class ReflourishedAct extends Activity {
             Log.e(TAG, "UnityPlayer launch failed", t);
             showBootScreen("No se pudo iniciar UnityPlayer:\n" + t.getMessage(), true);
         }
+    }
+
+    private static String httpRequest(String urlStr, String method, String jsonBody) throws Exception {
+        HttpURLConnection conn = (HttpURLConnection) new URL(urlStr).openConnection();
+        conn.setConnectTimeout(3000);
+        conn.setReadTimeout(8000);
+        conn.setRequestMethod(method);
+        if (jsonBody != null) {
+            conn.setDoOutput(true);
+            conn.setRequestProperty("Content-Type", "application/json");
+            try (OutputStream os = conn.getOutputStream()) {
+                os.write(jsonBody.getBytes(StandardCharsets.UTF_8));
+            }
+        }
+        try (InputStream is = conn.getResponseCode() < 400 ? conn.getInputStream() : conn.getErrorStream();
+             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            if (is != null) {
+                byte[] buf = new byte[4096];
+                for (int n; (n = is.read(buf)) != -1; ) out.write(buf, 0, n);
+            }
+            return out.toString(StandardCharsets.UTF_8.name());
+        } finally {
+            conn.disconnect();
+        }
+    }
+
+    private void openSweepDialog() {
+        STARTUP.execute(() -> {
+            try {
+                String raw = httpRequest("http://127.0.0.1:8080/reflourished/api/sweep/stages", "GET", null);
+                JSONObject data = new JSONObject(raw);
+                JSONArray stagesArr = data.optJSONArray("stages");
+                final List<String> labels = new ArrayList<>();
+                final List<int[]> coords = new ArrayList<>();
+                if (stagesArr != null) {
+                    for (int i = 0; i < stagesArr.length(); i++) {
+                        JSONObject st = stagesArr.getJSONObject(i);
+                        labels.add(st.getString("label"));
+                        coords.add(new int[]{st.getInt("chapter"), st.getInt("section")});
+                    }
+                }
+                final String header = "Summative Luck: " + data.optInt("sum_luck")
+                        + " (Overflow: +" + data.optInt("overflow_luck") + ")\n"
+                        + "Coins: " + data.optInt("coins")
+                        + "  |  Animata Cores: " + data.optInt("animata_cores");
+
+                runOnUiThread(() -> {
+                    if (destroyed || isFinishing()) return;
+                    LinearLayout box = new LinearLayout(this);
+                    box.setOrientation(LinearLayout.VERTICAL);
+                    box.setPadding(36, 24, 36, 24);
+                    box.setBackgroundColor(0xFF0D1117);
+
+                    TextView info = new TextView(this);
+                    info.setText(header);
+                    info.setTextColor(0xFF8B949E);
+                    info.setTextSize(13f);
+                    info.setPadding(0, 0, 0, 18);
+                    box.addView(info);
+
+                    if (labels.isEmpty()) {
+                        TextView empty = new TextView(this);
+                        empty.setText("Clear at least 1 stage first to unlock Auto-Clear / Sweep.");
+                        empty.setTextColor(Color.WHITE);
+                        box.addView(empty);
+                        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+                                .setTitle("Auto-Clear / Sweep")
+                                .setView(box)
+                                .setPositiveButton("Close", null)
+                                .show();
+                        return;
+                    }
+
+                    Spinner spinner = new Spinner(this);
+                    ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                            this, android.R.layout.simple_spinner_dropdown_item, labels);
+                    spinner.setAdapter(adapter);
+                    box.addView(spinner);
+
+                    LinearLayout btnRow = new LinearLayout(this);
+                    btnRow.setOrientation(LinearLayout.HORIZONTAL);
+                    btnRow.setPadding(0, 20, 0, 16);
+
+                    TextView resultView = new TextView(this);
+                    resultView.setText("Pick a cleared stage and tap Sweep.");
+                    resultView.setTextColor(0xFFE6EDF3);
+                    resultView.setTextSize(13f);
+
+                    for (final int times : new int[]{1, 5, 10}) {
+                        Button b = new Button(this);
+                        b.setText("Sweep " + times + "x");
+                        b.setTextColor(Color.WHITE);
+                        b.setBackgroundColor(times == 10 ? 0xFF238636 : 0xFF1F6FEB);
+                        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(0, -2, 1f);
+                        blp.setMargins(6, 0, 6, 0);
+                        b.setLayoutParams(blp);
+                        b.setOnClickListener(v -> {
+                            int idx = spinner.getSelectedItemPosition();
+                            if (idx < 0 || idx >= coords.size()) return;
+                            int[] cs = coords.get(idx);
+                            resultView.setText("Sweeping " + labels.get(idx) + " x" + times + "…");
+                            STARTUP.execute(() -> {
+                                try {
+                                    String body = "{\"chapter\":" + cs[0] + ",\"section\":" + cs[1] + ",\"count\":" + times + "}";
+                                    String respRaw = httpRequest("http://127.0.0.1:8080/reflourished/api/sweep/run", "POST", body);
+                                    JSONObject res = new JSONObject(respRaw);
+                                    StringBuilder sb = new StringBuilder();
+                                    sb.append("Cleared: ").append(res.optString("stage")).append(" x").append(res.optInt("runs")).append("\n");
+                                    sb.append("+").append(res.optInt("coins_gained")).append(" Coins");
+                                    if (res.optInt("animata_cores_gained") > 0) {
+                                        sb.append("  |  +").append(res.optInt("animata_cores_gained")).append(" Animata Cores");
+                                    }
+                                    sb.append("\n");
+                                    JSONArray lvs = res.optJSONArray("level_ups");
+                                    if (lvs != null && lvs.length() > 0) {
+                                        sb.append("\nLevel Ups:\n");
+                                        for (int i = 0; i < lvs.length(); i++) sb.append("  • ").append(lvs.getString(i)).append("\n");
+                                    }
+                                    JSONArray drops = res.optJSONArray("drops");
+                                    if (drops != null && drops.length() > 0) {
+                                        sb.append("\nChest Drops:\n");
+                                        for (int i = 0; i < drops.length(); i++) sb.append("  • ").append(drops.getString(i)).append("\n");
+                                    }
+                                    sb.append("\n(Switch screen or re-enter Party/Tavern to refresh UI totals)");
+                                    String outText = sb.toString();
+                                    runOnUiThread(() -> resultView.setText(outText));
+                                } catch (Throwable t) {
+                                    runOnUiThread(() -> resultView.setText("Sweep failed: " + t.getMessage()));
+                                }
+                            });
+                        });
+                        btnRow.addView(b);
+                    }
+                    box.addView(btnRow);
+
+                    ScrollView scroll = new ScrollView(this);
+                    scroll.addView(resultView);
+                    box.addView(scroll, new LinearLayout.LayoutParams(-1, 420));
+
+                    new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+                            .setTitle("⚡ Auto-Clear / Sweep")
+                            .setView(box)
+                            .setPositiveButton("Close", null)
+                            .show();
+                });
+            } catch (Throwable t) {
+                Log.w(TAG, "openSweepDialog failed", t);
+            }
+        });
     }
 
     private LinearLayout buildBaseLayout() {

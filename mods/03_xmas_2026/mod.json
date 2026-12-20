@@ -1,0 +1,91 @@
+{
+  "id": "xmas_2026",
+  "name": "Reflourished Mini Xmas Event 2026",
+  "version": "1.0.0",
+  "author": "Reflourished Team",
+  "description": "Mini Christmas 2026 Event: +50 Energy & +1,500 Animata Cores inbox gift, Festive Trading Post (Arctic Spirit, Rainbow Balloons, Excalibur, Mizell O, A'merpact O), Winter Ice Unit Buffs (Piz'fer, A'merpact, Gigojago) & Mizell/Senala Featured Pact!",
+  "enabled": true,
+  "priority": 300,
+  "force_holiday_event": "xmas_reflourished_2026",
+  "news": [
+    {
+      "title": "Mini Xmas Event 2026 is LIVE!",
+      "title_ja": "クリスマスミニイベント2026開催中！",
+      "date": "2026-12-20",
+      "lines": [
+        "Happy Holidays from Terra Battle: Reflourished!",
+        "Check Messages to claim your Xmas Gift: +50 Energy (10-pull) & +1,500 Animata Cores.",
+        "Festive Trading Post is open with discounted Winter & rare O/SS companions (Arctic Spirit, Rainbow Balloons, Excalibur, Mizell O, A'merpact O, Healing Puppet A).",
+        "Winter Ice Unit Buffs active via live patchData: Piz'fer, A'merpact, and Gigojago have boosted stats!",
+        "Featured Winter Pact of Truth: Mizell & Senala rate-up!"
+      ]
+    }
+  ],
+  "holiday_events": [
+    {
+      "key": "xmas_reflourished_2026",
+      "name": {
+        "en": "Reflourished Winter Festival 2026",
+        "ja": "Reflourished ウィンターフェスティバル 2026"
+      },
+      "recurring": { "month": 12, "day": 15, "days": 7 },
+      "first_year": 2026,
+      "human_lines": [
+        {
+          "en": "Snow falls over Terra! Enjoy the Reflourished Mini Xmas Event with a 10-pull Energy gift and festive Trading Post deals.",
+          "ja": "テラに雪が降る夜。クリスマスプレゼントと特別交換所をお楽しみください！"
+        }
+      ],
+      "human_line_overrides": {},
+      "summary": [
+        {
+          "en": "Gift in Messages: +50 Energy & +1,500 Animata Cores.",
+          "ja": "メッセージにエナジー50個＆ライファーコア1500個！"
+        },
+        {
+          "en": "Festive Trading Post: Arctic Spirit, Rainbow Balloons, Excalibur, Mizell O, A'merpact O & more!",
+          "ja": "特別交換所に冬の限定おともが登場！"
+        }
+      ],
+      "gift_energy": 50,
+      "gift_core": 1500,
+      "entries": [
+        {"_name": "Arctic Spirit (Xmas)", "kind": 2, "targetBuddyID": 16, "targetCount": 1, "stock": 2, "items": [[181, 200]]},
+        {"_name": "Rainbow Balloons (Xmas)", "kind": 2, "targetBuddyID": 79, "targetCount": 1, "stock": 2, "items": [[181, 250]]},
+        {"_name": "Mizell O (Winter)", "kind": 2, "targetBuddyID": 278, "targetCount": 1, "stock": 1, "items": [[181, 400]]},
+        {"_name": "A'merpact O (Winter)", "kind": 2, "targetBuddyID": 352, "targetCount": 1, "stock": 1, "items": [[181, 400]]},
+        {"_name": "Excalibur (Xmas)", "kind": 2, "targetBuddyID": 42, "targetCount": 1, "stock": 1, "items": [[181, 350]]},
+        {"_name": "Healing Puppet A (Xmas)", "kind": 2, "targetBuddyID": 77, "targetCount": 1, "stock": 1, "items": [[181, 500]]},
+        {"_name": "Featherfoot (Xmas)", "kind": 2, "targetBuddyID": 254, "targetCount": 1, "stock": 1, "items": [[181, 500]]},
+        {"_name": "Daybreak Shield (Xmas)", "kind": 2, "targetBuddyID": 381, "targetCount": 1, "stock": 1, "items": [[181, 300]]},
+        {"_name": "Tenebrous Shield (Xmas)", "kind": 2, "targetBuddyID": 382, "targetCount": 1, "stock": 1, "items": [[181, 300]]},
+        {"_name": "Metal Minion AA x5 (Xmas)", "kind": 2, "targetBuddyID": 130, "targetCount": 1, "stock": 30, "items": [[181, 10]]}
+      ]
+    }
+  ],
+  "pact_events": {
+    "force_event": "christmas"
+  },
+  "units_patch": {
+    "chrdata": [
+      {
+        "chrID": 6,
+        "HPmax": 4250,
+        "SATKmax": 440,
+        "SDEFmax": 330
+      },
+      {
+        "chrID": 37,
+        "HPmax": 4450,
+        "ATKmax": 300,
+        "SATKmax": 390
+      },
+      {
+        "chrID": 57,
+        "HPmax": 4400,
+        "SATKmax": 500,
+        "SDEFmax": 460
+      }
+    ]
+  }
+}
