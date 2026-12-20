@@ -474,14 +474,43 @@ class ReflourishedModManager:
             if isinstance(holiday, dict) and isinstance(h_events, list) and h_events:
                 existing = holiday.setdefault("events", [])
                 by_key = {e.get("key"): idx for idx, e in enumerate(existing) if isinstance(e, dict)}
+                # Track occupied (month, day) pairs to prevent Pydantic overlap crash
+                occupied: set[tuple[int, int]] = set()
+                for ex in existing:
+                    if not isinstance(ex, dict):
+                        continue
+                    rec = ex.get("recurring")
+                    if isinstance(rec, dict):
+                        m, d, days = int(rec.get("month", 1)), int(rec.get("day", 1)), int(rec.get("days", 1))
+                        for off in range(days):
+                            occupied.add((m, d + off))
                 for ev in h_events:
                     if not isinstance(ev, dict) or not ev.get("key"):
                         continue
-                    if ev["key"] in by_key:
-                        existing[by_key[ev["key"]]] = copy.deepcopy(ev)
+                    ev_copy = copy.deepcopy(ev)
+                    rec = ev_copy.get("recurring")
+                    if isinstance(rec, dict):
+                        m, d, days = int(rec.get("month", 1)), int(rec.get("day", 1)), max(1, int(rec.get("days", 1)))
+                        needed = {(m, d + off) for off in range(days)}
+                        if ev_copy["key"] not in by_key and (needed & occupied):
+                            # Shift to a guaranteed free slot in months 2..11 (days 1..25)
+                            placed = False
+                            for fm in range(2, 12):
+                                for fd in range(1, 26):
+                                    cand = {(fm, fd + off) for off in range(days)}
+                                    if not (cand & occupied):
+                                        ev_copy["recurring"] = {"month": fm, "day": fd, "days": days}
+                                        needed = cand
+                                        placed = True
+                                        break
+                                if placed:
+                                    break
+                        occupied |= needed
+                    if ev_copy["key"] in by_key:
+                        existing[by_key[ev_copy["key"]]] = ev_copy
                     else:
-                        by_key[ev["key"]] = len(existing)
-                        existing.append(copy.deepcopy(ev))
+                        by_key[ev_copy["key"]] = len(existing)
+                        existing.append(ev_copy)
                 if mod.raw.get("force_holiday_event"):
                     holiday["_force_event"] = str(mod.raw["force_holiday_event"])
 

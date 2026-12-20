@@ -378,6 +378,14 @@ public final class ReflourishedAct extends Activity {
                 last = t;
             }
             try {
+                String pyErr = bootMod.callAttr("get_last_error").toString();
+                if (pyErr != null && !pyErr.isEmpty()) {
+                    throw new IllegalStateException("Python error: " + pyErr);
+                }
+            } catch (IllegalStateException ise) {
+                throw ise;
+            } catch (Throwable ignored) { }
+            try {
                 Thread.sleep(RETRY_DELAY_MS);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();

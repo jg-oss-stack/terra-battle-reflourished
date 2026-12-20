@@ -17,6 +17,7 @@ _started = False
 _lock = threading.Lock()
 _import_percent = 0
 _ota_status = ""
+_last_server_error = ""
 
 
 def get_import_percent() -> int:
@@ -25,6 +26,10 @@ def get_import_percent() -> int:
 
 def get_ota_status() -> str:
     return _ota_status
+
+
+def get_last_error() -> str:
+    return _last_server_error
 
 
 def _configure_env(data_dir: str, ext_dir: str, gdresources_dir: str = "") -> tuple[str, str]:
@@ -103,27 +108,32 @@ def start_server(data_dir: str, ext_dir: str, gdresources_dir: str) -> str:
 
 
 def _serve() -> None:
-    import uvicorn
-    from tb_server.app import create_app
-
-    app = create_app()
-    config = uvicorn.Config(
-        app,
-        host="127.0.0.1",
-        port=8080,
-        log_level="warning",
-        access_log=False,
-        loop="asyncio",
-    )
-    server = uvicorn.Server(config)
-    loop = asyncio.new_event_loop()
-    asyncio.set_event_loop(loop)
+    global _last_server_error, _started
+    _last_server_error = ""
     try:
-        loop.run_until_complete(server.serve())
-    except Exception:
+        import uvicorn
+        from tb_server.app import create_app
+
+        app = create_app()
+        config = uvicorn.Config(
+            app,
+            host="127.0.0.1",
+            port=8080,
+            log_level="warning",
+            access_log=False,
+            loop="asyncio",
+        )
+        server = uvicorn.Server(config)
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+        try:
+            loop.run_until_complete(server.serve())
+        finally:
+            loop.close()
+    except Exception as exc:
+        _last_server_error = f"{type(exc).__name__}: {exc}"
+        _started = False
         log.exception("Reflourished embedded server crashed")
-    finally:
-        loop.close()
 
 
 def _strip_prefix(name: str) -> str | None:
