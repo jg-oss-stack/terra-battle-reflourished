@@ -86,6 +86,13 @@ def run_ota_check(data_dir: str, ext_dir: str, default_manifest_url: str = "", g
         updated = res.get("updated") or []
         if updated:
             _ota_status = f"Actualizado: {', '.join(updated)}"
+            # Clear stale Unity AssetBundle cache so updated OTA banners load immediately
+            for cache_dir in (
+                Path(data_dir).parent / "cache" / "UnityCache",
+                Path(ext_dir).parent / "cache" / "UnityCache" if ext_dir else None,
+            ):
+                if cache_dir is not None and cache_dir.is_dir():
+                    shutil.rmtree(cache_dir, ignore_errors=True)
         else:
             _ota_status = ""
         return str(res.get("status", "ok"))

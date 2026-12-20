@@ -1,0 +1,287 @@
+#!/usr/bin/env python3
+"""Patch Terra Battle 5.5.7 data.unity3d with Reflourished Reforged SS/Z Companions.
+
+Appends:
+  - 16 new Reforged skills (IDs 3842..3857) into SkillData (path_id 12700)
+  - 16 new Reforged SS/Z companions (IDs 500..515) into BuddyDatabase (path_id 13474)
+    using the exact same ImageID (art), +25% stats, and superior power/range skills.
+
+Also updates reTB/tb_server/data/buddydb_full.json so the server knows their rarity,
+names, EXP curves, and coin values.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import struct
+import sys
+import zipfile
+from pathlib import Path
+
+sys.path.insert(0, r"d:\Terra Battle server\project-liminal-gate")
+from liminal_gate.pact_banner_importer import _load_decode_tables
+import UnityPy
+
+APK_PATH = Path(r"d:\Terra Battle server\terra-battle-5-5-7-reTB-64bit-webview-full.apk")
+OUT_UNITY3D = Path(r"d:\Terra Battle server\reflourished-aio\patched_data.unity3d")
+BUDDYDB_JSON = Path(r"d:\Terra Battle server\reTB\tb_server\data\buddydb_full.json")
+
+# (new_buddy_id, src_buddy_id, new_skill_id, skill_name, range_label, new_range, new_sx, new_sy, new_power, new_spower)
+REFORGED_SPECS = [
+    (500,   3, 3842, "Peta Heal",       "Area (1)",        1, 1, 1, 4.0,  None),
+    (501,   5, 3843, "Tera Heal (All)", "All",             1, 5, 7, 3.5,  None),
+    (502,  13, 3844, "Exa Inferno",     "All",             1, 5, 7, 3.2,  None),
+    (503,  19, 3845, "Exa Glacier",     "All",             1, 5, 7, 3.2,  None),
+    (504,  25, 3846, "Exa Lightning",   "All",             1, 5, 7, 3.2,  None),
+    (505,  31, 3847, "Exa Abyss",       "All",             1, 5, 7, 3.2,  None),
+    (506,  45, 3848, "Exasword",        "Pincer Area (1)", 3, 1, 1, 4.4,  None),
+    (507,  46, 3849, "Exaspear",        "Pincer Area (1)", 3, 1, 1, 4.4,  None),
+    (508,  47, 3850, "Exabow",          "Pincer Area (1)", 3, 1, 1, 4.4,  None),
+    (509, 262, 3851, "Exa Rake",        "Area (2)",        1, 2, 2, 3.2,  None),
+    (510, 303, 3852, "Exasword Ω",      "Pincer Area (2)", 3, 2, 2, 4.5,  None),
+    (511, 304, 3853, "Exaspear Ω",      "Pincer Area (2)", 3, 2, 2, 4.5,  None),
+    (512, 305, 3854, "Exabow Ω",        "Pincer Area (2)", 3, 2, 2, 4.5,  None),
+    (513, 101, 3855, "Exa Holy",        "Pincer Area (2)", 3, 2, 2, 4.5,  None),
+    (514, 105, 3856, "Exa Axion",       "Pincer Area (2)", 3, 2, 2, 4.5,  None),
+    (515, 307, 3857, "Exa Footwork",    "Chain",           0, 0, 0, None, 0.75),
+]
+
+LANGS = ("en", "ja", "fr", "de", "es", "zh_tw")
+
+
+def enc_str(text: str, fwd: bytes) -> bytes:
+    raw = text.encode("utf-8")
+    cipher = bytes(fwd[b] for b in reversed(raw))
+    pad = (-len(cipher)) & 3
+    return struct.pack("<i", len(cipher)) + cipher + (b"\x00" * pad)
+
+
+def dec_str(buf: bytes, off: int, inv: bytes) -> tuple[str, int]:
+    n = struct.unpack_from("<i", buf, off)[0]
+    off += 4
+    data = buf[off : off + n]
+    off += (n + 3) & ~3
+    plain = bytes(inv[b] for b in reversed(data)).decode("utf-8", "replace")
+    return plain, off
+
+
+def read_loc(buf: bytes, off: int, inv: bytes) -> tuple[dict[str, str], int]:
+    out: dict[str, str] = {}
+    for lang in LANGS:
+        out[lang], off = dec_str(buf, off, inv)
+    return out, off
+
+
+def write_loc(loc: dict[str, str], fwd: bytes) -> bytes:
+    return b"".join(enc_str(loc.get(lang, ""), fwd) for lang in LANGS)
+
+
+def read_plain_str(buf: bytes, off: int) -> tuple[str, int]:
+    n = struct.unpack_from("<i", buf, off)[0]
+    off += 4
+    s = buf[off : off + n].decode("utf-8", "replace")
+    off += (n + 3) & ~3
+    return s, off
+
+
+def write_plain_str(s: str) -> bytes:
+    raw = s.encode("utf-8")
+    pad = (-len(raw)) & 3
+    return struct.pack("<i", len(raw)) + raw + (b"\x00" * pad)
+
+
+def boost25(val: int) -> int:
+    if val <= 0:
+        return val
+    return int(math.ceil(val * 1.25))
+
+
+def main() -> None:
+    fwd, inv = _load_decode_tables(APK_PATH)
+    with zipfile.ZipFile(APK_PATH) as z:
+        raw_unity3d = z.read("assets/bin/Data/data.unity3d")
+
+    env = UnityPy.load(raw_unity3d)
+    skill_obj = next(o for o in env.objects if o.assets_file.name == "resources.assets" and o.path_id == 12700)
+    buddy_obj = next(o for o in env.objects if o.assets_file.name == "resources.assets" and o.path_id == 13474)
+
+    # 1. Parse all existing SkillData records (1-based ID = idx + 1)
+    sb = skill_obj.get_raw_data()
+    s_header = sb[:32]
+    s_count = struct.unpack_from("<i", sb, 32)[0]
+    assert s_count == 3841, f"Unexpected SkillData count {s_count}"
+    soff = 36
+    parsed_skills: dict[int, tuple[tuple[int, ...], dict[str, str], dict[str, str], dict[str, str], list]] = {}
+    for idx in range(s_count):
+        hdr = struct.unpack_from("<9i", sb, soff); soff += 36
+        sname, soff = read_loc(sb, soff, inv)
+        sdesc, soff = read_loc(sb, soff, inv)
+        srng, soff = read_loc(sb, soff, inv)
+        tail = list(struct.unpack_from("<8i2f4i", sb, soff)); soff += 56
+        parsed_skills[idx + 1] = (hdr, sname, sdesc, srng, tail)
+    assert soff == len(sb), f"SkillData parse mismatch: {soff} != {len(sb)}"
+
+    # 2. Parse all existing BuddyDatabase records
+    bb = buddy_obj.get_raw_data()
+    b_header = bb[:32]
+    b_count = struct.unpack_from("<i", bb, 32)[0]
+    assert b_count == 497, f"Unexpected BuddyDatabase count {b_count}"
+    boff = 36
+    parsed_buddies: dict[int, dict] = {}
+    for _ in range(b_count):
+        bname, boff = read_loc(bb, boff, inv)
+        bdesc, boff = read_loc(bb, boff, inv)
+        sort_ja, boff = read_plain_str(bb, boff)
+        vals = list(struct.unpack_from("<24i2f3i", bb, boff)); boff += 29 * 4
+        ilen = struct.unpack_from("<i", bb, boff)[0]; boff += 4
+        items = list(struct.unpack_from(f"<{ilen}i", bb, boff)); boff += ilen * 4
+        tail = list(struct.unpack_from("<5iI", bb, boff)); boff += 6 * 4
+        parsed_buddies[vals[0]] = {
+            "name": bname, "desc": bdesc, "sort_ja": sort_ja,
+            "vals": vals, "items": items, "tail": tail,
+        }
+    b_footer = bb[boff:]  # typeName array (720 bytes)
+    assert len(b_footer) == 720, f"Unexpected BuddyDatabase footer len {len(b_footer)}"
+
+    # 3. Build appended SkillData & BuddyDatabase binary chunks
+    new_skill_bytes = bytearray()
+    new_buddy_bytes = bytearray()
+    new_buddydb_entries = []
+
+    rarity_map = {2: "D", 3: "C", 4: "B", 5: "A", 6: "S", 7: "SS", 8: "Z"}
+
+    for (new_bid, src_bid, new_sid, sk_name, rng_lbl, new_rng, new_sx, new_sy, new_pow, new_spow) in REFORGED_SPECS:
+        src_b = parsed_buddies[src_bid]
+        src_sid = src_b["vals"][26]
+        src_hdr, src_sname, src_sdesc, src_srng, src_stail = parsed_skills[src_sid]
+
+        # Build Reforged skill record
+        sk_loc_name = {lang: sk_name for lang in LANGS}
+        sk_loc_rng = {lang: rng_lbl for lang in LANGS}
+        sk_loc_desc = {
+            lang: (f"{src_sdesc.get('en', '')} [Reforged Superior Tier]").strip()
+            for lang in LANGS
+        }
+        stail = list(src_stail)
+        stail[2] = new_rng
+        stail[5] = new_sx
+        stail[6] = new_sy
+        if new_pow is not None:
+            stail[8] = float(new_pow)
+        if new_spow is not None:
+            stail[9] = float(new_spow)
+
+        new_skill_bytes += struct.pack("<9i", *src_hdr)
+        new_skill_bytes += write_loc(sk_loc_name, fwd)
+        new_skill_bytes += write_loc(sk_loc_desc, fwd)
+        new_skill_bytes += write_loc(sk_loc_rng, fwd)
+        new_skill_bytes += struct.pack("<8i2f4i", *stail)
+
+        # Build Reforged buddy record (same art ImageID, +25% stats, new_sid)
+        orig_en = src_b["name"]["en"]
+        ref_en = f"{orig_en} Reforged"
+        ref_ja = f"{src_b['name'].get('ja') or orig_en}・改"
+        b_loc_name = {
+            "en": ref_en,
+            "ja": ref_ja,
+            "fr": ref_en,
+            "de": ref_en,
+            "es": ref_en,
+            "zh_tw": ref_ja,
+        }
+        b_loc_desc = {
+            lang: f"Reforged relic of {orig_en}. +25% stats and superior {sk_name} ({rng_lbl})!"
+            for lang in LANGS
+        }
+        bvals = list(src_b["vals"])
+        bvals[0] = new_bid
+        bvals[1] = 9000 + new_bid  # SortID
+        # Boost ATK/DEF/SATK/SDEF min (11..14) and max (16..19) by +25%; keep BOOST (15, 20)
+        for si in (11, 12, 13, 14, 16, 17, 18, 19):
+            bvals[si] = boost25(bvals[si])
+        bvals[26] = new_sid  # skillID
+        bvals[27] = 0        # evolveID (already pinnacle)
+        bvals[28] = 0        # coinsToEvolve
+
+        btail = list(src_b["tail"])
+        btail[0] = 1  # DropLevel = 1
+
+        new_buddy_bytes += write_loc(b_loc_name, fwd)
+        new_buddy_bytes += write_loc(b_loc_desc, fwd)
+        new_buddy_bytes += write_plain_str(src_b["sort_ja"])
+        new_buddy_bytes += struct.pack("<24i2f3i", *bvals)
+        new_buddy_bytes += struct.pack("<i", 3) + struct.pack("<3i", 0, 0, 0)
+        new_buddy_bytes += struct.pack("<5iI", *btail)
+
+        new_buddydb_entries.append({
+            "buddy_id": new_bid,
+            "name": b_loc_name,
+            "rarity": rarity_map.get(bvals[4], "Z"),
+            "max_level": bvals[9],
+            "exp_max": bvals[21],
+            "base_exp": bvals[22],
+            "base_coin": bvals[23],
+            "exp_coeff": float(bvals[25]),
+            "evolve_id": 0,
+            "coins_to_evolve": 0,
+            "items": [0, 0, 0],
+            "same_bonus_bias": btail[1],
+        })
+        print(f"  + Buddy {new_bid} [{rarity_map.get(bvals[4])}] {ref_en:28s} img={bvals[10]:3d} max={bvals[16:21]} -> sk={new_sid} {sk_name} ({rng_lbl}, pow={stail[8]:.1f})")
+
+    # 4. Write patched raw blobs back into UnityPy and save data.unity3d
+    new_s_blob = s_header + struct.pack("<i", s_count + len(REFORGED_SPECS)) + sb[36:] + bytes(new_skill_bytes)
+    new_b_blob = b_header + struct.pack("<i", b_count + len(REFORGED_SPECS)) + bb[36:boff] + bytes(new_buddy_bytes) + b_footer
+
+    skill_obj.set_raw_data(new_s_blob)
+    buddy_obj.set_raw_data(new_b_blob)
+
+    writable = [f for f in env.files.values() if hasattr(f, "save")]
+    assert len(writable) == 1, f"Expected 1 writable bundle, got {len(writable)}"
+    OUT_UNITY3D.parent.mkdir(parents=True, exist_ok=True)
+    OUT_UNITY3D.write_bytes(writable[0].save(packer="original"))
+    print(f"Saved patched data.unity3d -> {OUT_UNITY3D} ({OUT_UNITY3D.stat().st_size:,} B)")
+
+    # 5. Round-trip verify patched data.unity3d!
+    rt_env = UnityPy.load(OUT_UNITY3D.read_bytes())
+    rt_sb = next(o for o in rt_env.objects if o.assets_file.name == "resources.assets" and o.path_id == 12700).get_raw_data()
+    rt_bb = next(o for o in rt_env.objects if o.assets_file.name == "resources.assets" and o.path_id == 13474).get_raw_data()
+    rt_sc = struct.unpack_from("<i", rt_sb, 32)[0]
+    rt_bc = struct.unpack_from("<i", rt_bb, 32)[0]
+    assert rt_sc == 3841 + len(REFORGED_SPECS), f"RT SkillData count mismatch: {rt_sc}"
+    assert rt_bc == 497 + len(REFORGED_SPECS), f"RT BuddyDatabase count mismatch: {rt_bc}"
+    # Walk every record to verify 0-byte alignment
+    o = 36
+    for _ in range(rt_sc):
+        o += 36
+        _, o = read_loc(rt_sb, o, inv)
+        _, o = read_loc(rt_sb, o, inv)
+        _, o = read_loc(rt_sb, o, inv)
+        o += 56
+    assert o == len(rt_sb), f"RT SkillData end mismatch: {o} != {len(rt_sb)}"
+
+    o = 36
+    last_name = ""
+    for _ in range(rt_bc):
+        bn, o = read_loc(rt_bb, o, inv)
+        _, o = read_loc(rt_bb, o, inv)
+        _, o = read_plain_str(rt_bb, o)
+        o += 29 * 4
+        il = struct.unpack_from("<i", rt_bb, o)[0]; o += 4 + il * 4
+        o += 6 * 4
+        last_name = bn["en"]
+    assert len(rt_bb) - o == 720, f"RT BuddyDatabase footer mismatch: {len(rt_bb) - o}"
+    print(f"ROUND-TRIP VERIFIED! SkillData={rt_sc}, BuddyDatabase={rt_bc} (last={last_name!r})")
+
+    # 6. Update reTB/tb_server/data/buddydb_full.json
+    bdb = json.loads(BUDDYDB_JSON.read_text(encoding="utf-8"))
+    existing_ids = {e["buddy_id"] for e in bdb["data"]}
+    bdb["data"] = [e for e in bdb["data"] if e["buddy_id"] < 500]
+    bdb["data"].extend(new_buddydb_entries)
+    BUDDYDB_JSON.write_text(json.dumps(bdb, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"Updated {BUDDYDB_JSON} -> {len(bdb['data'])} total buddies")
+
+
+if __name__ == "__main__":
+    main()

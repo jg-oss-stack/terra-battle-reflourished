@@ -162,6 +162,11 @@ def merge_apks(client_apk: Path, host_apk: Path, out_unsigned_apk: Path) -> None
                 data = z_client.read(name)
                 if name == "AndroidManifest.xml":
                     data = patch_manifest(data)
+                elif name == "assets/bin/Data/data.unity3d":
+                    patched_u3d = Path(__file__).resolve().parent / "patched_data.unity3d"
+                    if patched_u3d.is_file():
+                        data = patched_u3d.read_bytes()
+                        print(f"Replaced {name} with Reflourished patched_data.unity3d ({len(data):,} B)")
                 compress = zipfile.ZIP_STORED if (
                     name.endswith(".so") or name == "resources.arsc" or info.compress_type == zipfile.ZIP_STORED
                 ) else zipfile.ZIP_DEFLATED
