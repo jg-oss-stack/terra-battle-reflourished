@@ -1,0 +1,66 @@
+{
+  "id": "reflourished_arena",
+  "name": "Reflourished Arena Challenges (9100-9102)",
+  "version": "1.0.0",
+  "author": "Reflourished Team",
+  "description": "Overhauls the 3 Melting Pot Raid slots (9100, 9101, 9102) in Arena -> Special Quests into 3 endgame Reflourished Challenges: (9100) SS/Z Companion & Core Vault, (9101) Rare Job & Recode Material Vault, and (9102) Collab Guardian & Z-Dragon Super Challenge.",
+  "enabled": true,
+  "priority": 450,
+  "news": [
+    {
+      "title": "NEW: Reflourished Arena Challenges (9100-9102)!",
+      "title_ja": "新イベント：Reflourished アリーナチャレンジ開催！",
+      "date": "2026-12-20",
+      "lines": [
+        "The 3 Melting Pot Raid slots in Arena -> Special Quests have been overhauled into Reflourished Endgame Challenges!",
+        "Challenge I (9100 — Companion & Core Vault): Farm Animata Cores, Metal/Companion Tickets, Healing Puppet A, Ribbon, Ragnarok, and Holy/Axion/Primordial Dragon Z!",
+        "Challenge II (9101 — Job & Recode Material Vault): Farm Serenity Shoot, Orichalcum, Dark Matter, Solar Ring, Tears, Particles, and Deepwater/Mantle/Temporal/Flawless Helices!",
+        "Challenge III (9102 — Collab Guardian Super Challenge): Luck Chests can drop Suoh O, Camellia O, Primordial Dragon Z, and playable Collab Guardians (Noctis, Zael, Calista, Echo, Nia, Lucia, Roland, Koh, Lew)!"
+      ]
+    }
+  ],
+  "ltc_overrides": {
+    "9100-*": {
+      "items": [],
+      "companions": [],
+      "monsters": [],
+      "coins": 2500,
+      "tiers": {
+        "A": ["C1500", "I181", "I50"],
+        "B": ["C2000", "I181", "I112"],
+        "C": ["I112", "O77", "O79", "O80", "O81"],
+        "D": ["O45", "O46", "O47", "O254", "O262"],
+        "Luck80": ["O101", "O105", "O262", "O45"],
+        "Luck100": ["O101", "O105", "O268", "O47"]
+      }
+    },
+    "9101-*": {
+      "items": [],
+      "companions": [],
+      "monsters": [],
+      "coins": 2500,
+      "tiers": {
+        "A": ["I1", "I26", "I27", "I164"],
+        "B": ["I18", "I19", "I20", "I21"],
+        "C": ["I22", "I23", "I24", "I25"],
+        "D": ["I93", "I94", "I132", "I137"],
+        "Luck80": ["I93", "I94", "I132", "I137", "I164"],
+        "Luck100": ["I181", "I112", "I137", "I26"]
+      }
+    },
+    "9102-*": {
+      "items": [],
+      "companions": [],
+      "monsters": [],
+      "coins": 5000,
+      "tiers": {
+        "A": ["C3000", "I181", "I112"],
+        "B": ["I181", "I112", "O269", "O270"],
+        "C": ["O101", "O105", "O269", "O270"],
+        "D": ["M1080", "M596", "M597", "M736"],
+        "Luck80": ["M918", "M718", "M1262", "M1264", "M1266"],
+        "Luck100": ["M1080", "M918", "M1262", "O268"]
+      }
+    }
+  }
+}

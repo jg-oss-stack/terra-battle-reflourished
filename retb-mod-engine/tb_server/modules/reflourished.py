@@ -591,6 +591,25 @@ class ReflourishedModManager:
                     if isinstance(ev, dict) and isinstance(ev.get("entries"), list):
                         _discount_entries(ev["entries"])
 
+        # --- Stage Luck Treasure Chest (LTC) Overrides ---
+        ltc = raw_files.get("ltc_pools_by_stage.json")
+        if isinstance(ltc, dict):
+            for mod in active:
+                ltc_ov = mod.raw.get("ltc_overrides")
+                if not isinstance(ltc_ov, dict):
+                    continue
+                for stage_key, stage_data in ltc_ov.items():
+                    if not isinstance(stage_data, dict):
+                        continue
+                    if stage_key.endswith("-*"):
+                        prefix = stage_key[:-1]
+                        matched = set(k for k in ltc.keys() if k.startswith(prefix))
+                        matched |= {f"{prefix}{sec}" for sec in range(0, 15)}
+                        for mk in matched:
+                            ltc[mk] = copy.deepcopy(stage_data)
+                    else:
+                        ltc[str(stage_key)] = copy.deepcopy(stage_data)
+
     # ------------------------------------------------------------------
     # 3. Custom Event Flags & In-Game News
     # ------------------------------------------------------------------
@@ -764,6 +783,19 @@ class ReflourishedModManager:
             return max(0.0, min(1.0, float(self._qol_value("sb_battle_end_chance", 0.0))))
         except (TypeError, ValueError):
             return 0.0
+
+    def has_ltc_override(self, stage_key: str) -> bool:
+        """Return True if any active mod overrides LTC pools for ``stage_key``."""
+        for mod in self.active_mods():
+            ltc_ov = mod.raw.get("ltc_overrides")
+            if not isinstance(ltc_ov, dict):
+                continue
+            if stage_key in ltc_ov:
+                return True
+            ch = stage_key.split("-", 1)[0]
+            if f"{ch}-*" in ltc_ov:
+                return True
+        return False
 
     def qol_sb_battle_end_amount(self) -> int:
         """Skill Boost granted on battle-end proc in tenths of a percent (10 = +1.0%)."""
