@@ -13754,6 +13754,58 @@ index a8398e1..6c2ec55 100644
          response.chrdata = list(active_session().chrdata or [])
  
      journal_clear(snapshot, battle_result, drops, recruits)
+diff --git a/tb_server/handlers/userdata/state.py b/tb_server/handlers/userdata/state.py
+index 44b7a5f..5e420c1 100644
+--- a/tb_server/handlers/userdata/state.py
++++ b/tb_server/handlers/userdata/state.py
+@@ -315,9 +315,47 @@ def hydrate_session(state: "SessionState", userid: str) -> "SessionState":
+     if rebuilt:
+         logger.info("Reconciled %d owned character(s) into the chrdata roster "
+                     + "for %s", rebuilt, userid)
++    _scrub_invalid_buddies(state, userid)
+     return state
+ 
+ 
++def _scrub_invalid_buddies(state: "SessionState", userid: str) -> None:
++    """Drop any stored companion whose buddyID is no longer in buddy_db.
++
++    Protects saves cleanly when a mod or test pack removes companion IDs
++    without requiring the player to wipe their save or gdresources.
++    """
++    from tb_server.models.game_data import get_game_data
++
++    buddy_db = get_game_data().buddy_db
++    if not buddy_db:
++        return
++    kept = []
++    removed_iids: set[int] = set()
++    for entry in state.buddyInfo:
++        bid = int(entry.buddyID or entry.bid or 0)
++        if bid > 0 and buddy_db.get(bid) is not None:
++            kept.append(entry)
++        else:
++            if entry.iid:
++                removed_iids.add(int(entry.iid))
++    removed_comp = [
++        bid for bid in list(state.buddy_compendium.keys())
++        if buddy_db.get(int(bid)) is None
++    ]
++    for bid in removed_comp:
++        state.buddy_compendium.pop(bid, None)
++    if len(kept) != len(state.buddyInfo):
++        dropped = len(state.buddyInfo) - len(kept)
++        state.buddyInfo = kept
++        if removed_iids:
++            for ch in state.chrdata:
++                if getattr(ch, "buddyInventoryID", 0) in removed_iids:
++                    ch.buddyInventoryID = 0
++        logger.info("Session %s: scrubbed %d stale/invalid companion(s) from buddyInfo",
++                    userid, dropped)
++
++
+ def load_session_for(userid: str) -> "SessionState":
+     """Build a hydrated SessionState for ``userid`` (the per-request entry point).
+ 
 diff --git a/tb_server/handlers/userdata/userdata_merge.py b/tb_server/handlers/userdata/userdata_merge.py
 index e60d505..8d9132e 100644
 --- a/tb_server/handlers/userdata/userdata_merge.py
