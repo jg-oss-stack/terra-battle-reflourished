@@ -35,6 +35,10 @@ REFORGED_SPECS = [
     (500, 305, 3844, "Exabow X",     "Pincer Area (2)", 3, 2, 2, 4.5,  None),
     (501, 307, 3845, "Exa Footwork", "Chain",           0, 0, 0, None, 0.75),
 ]
+# Legacy tombstones (502..515) kept ONLY inside Unity's BuddyDatabase (NOT in buddydb_full.json)
+# so any older test _savedata containing IDs 502..515 boots past local save load without ANR,
+# then reTB's _scrub_invalid_buddies() immediately cleans them out on GET /userdata!
+LEGACY_TOMBSTONE_IDS = list(range(502, 516))
 
 LANGS = ("en", "ja", "fr", "de", "es", "zh_tw")
 
@@ -221,6 +225,27 @@ def main() -> None:
         })
         print(f"  + Buddy {new_bid} [{rarity_map.get(bvals[4])}] {ref_en:28s} img={bvals[10]:3d} max={bvals[16:21]} -> sk={target_sid} {sk_name} ({rng_lbl})")
 
+    # Append safe legacy tombstones (502..515) in Unity BuddyDatabase ONLY (cloned from Star Master 307)
+    tomb_src = parsed_buddies[307]
+    for tid in LEGACY_TOMBSTONE_IDS:
+        t_loc_name = {lang: f"Legacy Relic #{tid}" for lang in LANGS}
+        t_loc_desc = {lang: "Retired test companion (auto-removed on login)." for lang in LANGS}
+        tvals = list(tomb_src["vals"])
+        tvals[0] = tid
+        tvals[1] = 506 + (tid - 498)
+        tvals[7] = 2
+        tvals[26] = 1159  # stock Ninja Footwork
+        tvals[27] = 0
+        tvals[28] = 0
+        ttail = list(tomb_src["tail"])
+        ttail[0] = 1
+        new_buddy_bytes += write_loc(t_loc_name, fwd)
+        new_buddy_bytes += write_loc(t_loc_desc, fwd)
+        new_buddy_bytes += write_plain_str(tomb_src["sort_ja"])
+        new_buddy_bytes += struct.pack("<24i2f3i", *tvals)
+        new_buddy_bytes += struct.pack("<i", 3) + struct.pack("<3i", 0, 0, 0)
+        new_buddy_bytes += struct.pack("<5iI", *ttail)
+
     # Serialize full SkillData (1..max_sid) cleanly
     max_sid = max([s_count] + list(appended_skills.keys()))
     all_skill_bytes = bytearray()
@@ -241,8 +266,9 @@ def main() -> None:
         all_skill_bytes += struct.pack("<8i2f4i", *tl)
 
     # 4. Write patched raw blobs back into UnityPy and save data.unity3d
+    total_new_buddies = len(REFORGED_SPECS) + len(LEGACY_TOMBSTONE_IDS)
     new_s_blob = s_header + struct.pack("<i", max_sid) + bytes(all_skill_bytes)
-    new_b_blob = b_header + struct.pack("<i", b_count + len(REFORGED_SPECS)) + bb[36:boff] + bytes(new_buddy_bytes) + b_footer
+    new_b_blob = b_header + struct.pack("<i", b_count + total_new_buddies) + bb[36:boff] + bytes(new_buddy_bytes) + b_footer
 
     skill_obj.set_raw_data(new_s_blob)
     buddy_obj.set_raw_data(new_b_blob)
@@ -260,7 +286,7 @@ def main() -> None:
     rt_sc = struct.unpack_from("<i", rt_sb, 32)[0]
     rt_bc = struct.unpack_from("<i", rt_bb, 32)[0]
     assert rt_sc == max_sid, f"RT SkillData count mismatch: {rt_sc}"
-    assert rt_bc == 497 + len(REFORGED_SPECS), f"RT BuddyDatabase count mismatch: {rt_bc}"
+    assert rt_bc == 497 + total_new_buddies, f"RT BuddyDatabase count mismatch: {rt_bc}"
     # Walk every record to verify 0-byte alignment
     o = 36
     for _ in range(rt_sc):
