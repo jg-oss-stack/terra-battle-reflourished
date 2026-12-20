@@ -1,22 +1,23 @@
 {
   "id": "tb2_event",
-  "name": "Terra Battle 2: Guardians Collab Pact",
-  "version": "1.0.3",
+  "name": "Terra Battle 2 & All-Collabs Pact",
+  "version": "1.0.4",
   "author": "Reflourished Team",
-  "description": "Special Terra Battle 2 Collab Event on Pact of Fate (runs alongside Winter Festival 2026 on Pact of Truth): 100% TB2-only Pact of Fate banner (Sarah, Haruhikari, Rowlow, Djagos, Tsutsura, Chirol, Ryoma, Elga, Mizury, Roland, Koh, Lew) + custom TB2 banner art & +50 Energy gift!",
+  "description": "Special TB2 & All-Collabs Event on Pact of Fate (runs alongside Winter Festival 2026 on Pact of Truth): 21 Collab Guardians from Terra Battle 2, Final Fantasy XV (Noctis), The Last Story (Zael, Calista), Mobius FF (Echo, Echo Λ), Little Noah (Nia, Nia Λ) & Lucia/Lucia Λ + custom TB2 banner art & +50 Energy gift!",
   "enabled": true,
   "priority": 400,
   "news": [
     {
-      "title": "Terra Battle 2: Special Guardians Pact is LIVE!",
-      "title_ja": "テラバトル2 コラボ契約 開催中！",
+      "title": "TB2 & All-Collabs Special Pact is LIVE!",
+      "title_ja": "テラバトル2＆全コラボ契約 開催中！",
       "date": "2026-12-20",
       "lines": [
         "Both events are live side-by-side in the Tavern!",
         "Pact of Truth: Winter Festival 2026 (Xmas Event — all 42 Class Z units).",
-        "Pact of Fate: Exclusive TB2-ONLY Banner (65% Class Z / 35% Class SS, 2x Class Z guaranteed on 10-pull)!",
-        "TB2 Class Z (9): Sarah, Haruhikari, Rowlow, Djagos, Tsutsura, Chirol, Ryoma, Elga, Mizury.",
-        "TB2 Class SS (3): Roland, Koh, Lew."
+        "Pact of Fate: TB2 & All-Collabs Banner (55% Class Z / 25% Class SS / 20% Class S, 2x Class Z guaranteed on 10-pull)!",
+        "Class Z (12): Sarah, Haruhikari, Rowlow, Djagos, Tsutsura, Chirol, Ryoma, Elga, Mizury, Echo Λ, Nia Λ, Lucia Λ.",
+        "Class SS (5): Roland, Koh, Lew, Nia, Lucia.",
+        "Class S (4): Noctis (FFXV), Zael & Calista (The Last Story), Echo (Mobius FF)."
       ]
     }
   ],
@@ -24,20 +25,24 @@
     "banners": {
       "luck": {
         "rates": {
-          "8": 0.65,
-          "7": 0.35,
-          "6": 0.0,
+          "8": 0.55,
+          "7": 0.25,
+          "6": 0.20,
           "5": 0.0,
           "4": 0.0
         },
         "featured": {
           "8": {
             "share": 1.0,
-            "ids": [1159, 1257, 1258, 1259, 1260, 1261, 1263, 1265, 1288]
+            "ids": [1159, 1257, 1258, 1259, 1260, 1261, 1263, 1265, 1288, 1002, 919, 719]
           },
           "7": {
             "share": 1.0,
-            "ids": [1262, 1264, 1266]
+            "ids": [1262, 1264, 1266, 918, 718]
+          },
+          "6": {
+            "share": 1.0,
+            "ids": [1080, 596, 597, 736]
           }
         },
         "guarantee": {
@@ -49,16 +54,16 @@
     },
     "event": {
       "last_day": "2027-01-31",
-      "text_en": "Winter Festival 2026 (Pact of Truth) + Terra Battle 2 Exclusive Guardians Pact (Pact of Fate: 100% TB2 units, 2x Class Z guaranteed on 10-pull)!",
-      "text_ja": "ウィンターフェスティバル2026（真実の契約）＋テラバトル2コラボ（運命の契約：TB2キャラ100%確定）！",
+      "text_en": "Winter Festival 2026 (Pact of Truth) + TB2 & All-Collabs Guardians Pact (Pact of Fate: TB2, FFXV, The Last Story, Mobius FF & Little Noah — 2x Class Z guaranteed on 10-pull)!",
+      "text_ja": "ウィンターフェスティバル2026（真実の契約）＋TB2＆全コラボ契約（運命の契約）！",
       "banners": {
         "slot_truth_banner": 1,
         "slot_luck_banner": 40
       },
       "gift": {
         "energy": 50,
-        "text_en": "Terra Battle 2 Guardians Pact Celebration!\nEnjoy +50 Energy for the exclusive TB2-only Pact of Fate banner!",
-        "text_ja": "テラバトル2 コラボ記念！エナジー50個プレゼント！"
+        "text_en": "TB2 & All-Collabs Guardians Pact Celebration!\nEnjoy +50 Energy for the expanded Collab Pact of Fate banner!",
+        "text_ja": "TB2＆全コラボ記念！エナジー50個プレゼント！"
       }
     }
   }
