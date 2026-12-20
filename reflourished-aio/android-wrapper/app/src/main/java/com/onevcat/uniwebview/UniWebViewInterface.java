@@ -3,6 +3,7 @@ package com.onevcat.uniwebview;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Build;
 import android.text.Html;
 import android.text.Spanned;
@@ -10,8 +11,13 @@ import android.util.Log;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStreamReader;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -21,9 +27,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * Replaces the gutted stub in terra-battle-5-5-7-reTB-64bit-webview-full.apk:
  *   - Never instantiates Chromium WebView (avoids Android 15/16 WebView crashes).
  *   - Never hangs on network/callback waits.
- *   - Renders Pact Lineup HTML and What's New / News pages as clean static text
- *     inside a scrollable dark native Android dialog and fires the exact
- *     UniWebView 3 UnitySendMessage callbacks (PageFinished / WebViewDone).
+ *   - Renders What's New / News in clean English static text and renders Pact Lineup
+ *     HTML (from loadHTMLString or local file:// HTML) as readable drop-rate tables.
  */
 public class UniWebViewInterface {
     private static final String TAG = "TBReflourishedWebView";
@@ -36,20 +41,29 @@ public class UniWebViewInterface {
     private static final String STATIC_NEWS_TEXT =
             "Terra Battle: Reflourished v1.1 (Offline)\n"
             + "========================================\n\n"
-            + "• Todas las Collabs activas en Arena -> Special Quests:\n"
+            + "• All Collabs & Retired Events Unlocked (Arena -> Special Quests):\n"
             + "  Final Fantasy XV (Gladiolus), Mobius FF, The Last Story,\n"
-            + "  Little Noah / Battle Champs, Sarah (TB2), Jade Dragon y Captive Golem.\n\n"
-            + "• Progresion rapida (QoL):\n"
-            + "  - x5 EXP en todas las batallas y Metal Zones.\n"
-            + "  - x5 EXP al subir de nivel Companions (Buddies).\n"
-            + "  - Metal Tickets, EXP Boost y Metal Minion AA/A ilimitados y baratos en el Trading Post.\n\n"
-            + "• Taberna sin anuncios:\n"
-            + "  - Botones de 'Watch Video' ocultos.\n"
-            + "  - Rates offline mejorados: Pact of Truth (8% Z / 16% SS) y Pact of Luck (18% Z).\n\n"
-            + "• Rebalance de unidades clasicas:\n"
-            + "  - Bahl, Grace y Kuscah mejorados via patchData.zip dinamico.\n\n"
-            + "• Mods externos y OTA:\n"
-            + "  - Copia tus mods en Android/data/com.mistwalkercorp.guardians/files/mods/";
+            + "  Little Noah / Battle Champs, Sarah (TB2), Jade Dragon & Captive Golem,\n"
+            + "  plus all 3 Strikes Back tiers (I / II / III).\n\n"
+            + "• Summative Luck Rework + Overflow Rewards:\n"
+            + "  - Party Luck is summed (base cap 50 = 100% base chest scale).\n"
+            + "  - Excess Luck past 50 boosts Chest C & D up to 100% and awards\n"
+            + "    bonus Animata Cores + Coins on every quest clear.\n\n"
+            + "• Faster Leveling (5x EXP):\n"
+            + "  - 5x Character EXP from all battles & Metal Zones.\n"
+            + "  - 5x Companion (Buddy) upgrade EXP.\n"
+            + "  - Unlimited cheap Metal Tickets, EXP Boosts & Metal Minion AA/A\n"
+            + "    in the Trading Post.\n\n"
+            + "• Daily Trading Post (24h Rotation) + 75% Off:\n"
+            + "  - Rotates and restocks every day with an 800 Animata Core price cap.\n\n"
+            + "• Ad-Free Tavern & Offline Pact Rates:\n"
+            + "  - Dead 'Watch Video' ad buttons hidden.\n"
+            + "  - Pact of Truth: 8% Class Z / 16% Class SS | Pact of Luck: 18% Class Z.\n\n"
+            + "• Classic Starter Rebalance:\n"
+            + "  - Bahl, Grace & Kuscah boosted via live patchData.zip.\n\n"
+            + "• Mods & Automatic OTA Updates:\n"
+            + "  - External mods: Android/data/com.mistwalkercorp.guardians/files/mods/\n"
+            + "  - Source & Releases: github.com/jg-oss-stack/terra-battle-reflourished";
 
     public UniWebViewInterface() {}
 
@@ -78,26 +92,52 @@ public class UniWebViewInterface {
         }
     }
 
+    private static String readLocalFile(String fileUrl) {
+        try {
+            Uri uri = Uri.parse(fileUrl);
+            String path = uri.getPath();
+            if (path == null || path.isEmpty()) return "";
+            File f = new File(path);
+            if (!f.isFile()) return "";
+            StringBuilder sb = new StringBuilder();
+            try (BufferedReader br = new BufferedReader(
+                    new InputStreamReader(new FileInputStream(f), StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = br.readLine()) != null) {
+                    sb.append(line).append('\n');
+                }
+            }
+            return sb.toString();
+        } catch (Throwable t) {
+            Log.w(TAG, "Failed reading local HTML file: " + fileUrl, t);
+            return "";
+        }
+    }
+
     private static String htmlToReadableText(String html) {
         if (html == null || html.isEmpty()) {
-            return STATIC_NEWS_TEXT;
+            return "";
         }
         String cleaned = html
+                .replaceAll("(?is)<head[^>]*>.*?</head>", "")
                 .replaceAll("(?is)<style[^>]*>.*?</style>", "")
                 .replaceAll("(?is)<script[^>]*>.*?</script>", "")
-                .replaceAll("(?is)<img[^>]*alt=[\"']([^\"']+)[\"'][^>]*>", " [$1] ")
                 .replaceAll("(?is)<img[^>]*src=[\"'][^\"']*?([a-z]+)_rank\\.png[\"'][^>]*>", "\n=== CLASS $1 ===\n")
+                .replaceAll("(?is)<img[^>]*alt=[\"']([^\"']+)[\"'][^>]*>", " [$1] ")
+                .replaceAll("(?is)<tr[^>]*>", "")
                 .replaceAll("(?is)</tr>", "\n")
-                .replaceAll("(?is)</td>", "  |  ")
-                .replaceAll("(?is)<br\\s*/?>", "\n");
+                .replaceAll("(?is)<t[dh][^>]*>", "")
+                .replaceAll("(?is)</t[dh]>", "   ")
+                .replaceAll("(?is)<br\\s*/?>", "\n")
+                .replaceAll("(?is)</p>", "\n")
+                .replaceAll("(?is)<hr\\s*/?>", "\n------------------------\n");
         Spanned spanned = Build.VERSION.SDK_INT >= 24
                 ? Html.fromHtml(cleaned, Html.FROM_HTML_MODE_LEGACY)
                 : Html.fromHtml(cleaned);
-        String text = spanned.toString()
+        return spanned.toString()
                 .replaceAll("[ \\t]+\\n", "\n")
                 .replaceAll("\\n{3,}", "\n\n")
                 .trim();
-        return text.isEmpty() ? STATIC_NEWS_TEXT : text;
     }
 
     private static String pageFinishedPayload(String url) {
@@ -133,7 +173,7 @@ public class UniWebViewInterface {
                         .setTitle(title)
                         .setView(scroll)
                         .setCancelable(true)
-                        .setPositiveButton("Cerrar", (d, w) -> d.dismiss())
+                        .setPositiveButton("Close", (d, w) -> d.dismiss())
                         .setOnDismissListener(d -> {
                             DIALOGS.remove(name);
                             _sendMessage(name, "WebViewDone", "");
@@ -181,24 +221,45 @@ public class UniWebViewInterface {
 
     public static void load(String name, String url) {
         if (name == null) return;
-        String safeUrl = url != null ? url : "";
+        String safeUrl = url != null ? url.trim() : "";
         PAGE_URL.put(name, safeUrl);
+
+        if (safeUrl.isEmpty() || safeUrl.equalsIgnoreCase("about:blank")) {
+            _sendMessage(name, "PageFinished", pageFinishedPayload(safeUrl));
+            return;
+        }
+
+        if (safeUrl.startsWith("file://")) {
+            String rawHtml = readLocalFile(safeUrl);
+            String parsed = htmlToReadableText(rawHtml);
+            PAGE_TITLE.put(name, "Pact Line-up (Drop Rates)");
+            PAGE_TEXT.put(name, parsed.isEmpty() ? "No lineup entries available." : parsed);
+            _sendMessage(name, "PageFinished", pageFinishedPayload(safeUrl));
+            return;
+        }
+
         if (safeUrl.contains("news")) {
             PAGE_TITLE.put(name, "What's New — Reflourished");
+            PAGE_TEXT.put(name, STATIC_NEWS_TEXT);
         } else if (safeUrl.contains("support") || safeUrl.contains("license") || safeUrl.contains("terms")) {
             PAGE_TITLE.put(name, "Terra Battle: Reflourished Info");
+            PAGE_TEXT.put(name, STATIC_NEWS_TEXT);
         } else {
             PAGE_TITLE.put(name, "Terra Battle: Reflourished");
+            PAGE_TEXT.put(name, STATIC_NEWS_TEXT);
         }
-        PAGE_TEXT.put(name, STATIC_NEWS_TEXT);
         _sendMessage(name, "PageFinished", pageFinishedPayload(safeUrl));
     }
 
     public static void loadHTMLString(String name, String htmlString, String baseUrl) {
         if (name == null) return;
         PAGE_URL.put(name, baseUrl != null ? baseUrl : "http://127.0.0.1:8080/");
-        PAGE_TITLE.put(name, "Pact Line-up (Reflourished)");
-        PAGE_TEXT.put(name, htmlToReadableText(htmlString));
+        PAGE_TITLE.put(name, "Pact Line-up (Drop Rates)");
+        String parsed = htmlToReadableText(htmlString);
+        if (parsed.isEmpty()) {
+            parsed = "Pact Line-up loaded (empty table).";
+        }
+        PAGE_TEXT.put(name, parsed);
         _sendMessage(name, "PageFinished", pageFinishedPayload(baseUrl));
     }
 
