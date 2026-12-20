@@ -72,6 +72,35 @@ def reflourished_status() -> dict[str, Any]:
     return _status_payload()
 
 
+@router.get("/api/news_text", response_class=HTMLResponse)
+def reflourished_news_text() -> HTMLResponse:
+    """Return live plain-text What's New feed built from all active OTA mods."""
+    lines: list[str] = [
+        "Terra Battle: Reflourished v1.1.7 (Offline)",
+        "==========================================",
+        "",
+    ]
+    entries = mod_manager.extra_news_entries()
+    for item in entries:
+        title = str(item.get("title") or "").strip()
+        date = str(item.get("date") or "").strip()
+        if title:
+            lines.append(f"[{date}] {title}" if date else title)
+        for bullet in item.get("lines") or []:
+            lines.append(f"  • {bullet}")
+        lines.append("")
+    lines.extend([
+        "Core QoL Active:",
+        "  • Shared Job Levels (switching/unlocking jobs keeps highest level)",
+        "  • Companions Unlocked From Start (all units floor at Lv. 25)",
+        "  • 25% Battle-End Luck (+1.0/+2.0/+3.0) & 25% Battle-End Skill Boost (+1.0%)",
+        "  • 1-Hour Trading Post Refresh + 75% Off (800 Core cap)",
+        "  • 5x Character & Companion EXP + Free Stamina Refills + Daily +500 Energy",
+        "  • Source & OTA: github.com/jg-oss-stack/terra-battle-reflourished",
+    ])
+    return HTMLResponse("\n".join(lines), media_type="text/plain; charset=utf-8")
+
+
 @router.post("/api/reload")
 def reflourished_reload() -> dict[str, Any]:
     """Rescan mod directories and hot-reload GameData + patchData.zip."""
