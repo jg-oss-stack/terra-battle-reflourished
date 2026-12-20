@@ -29,14 +29,17 @@ BUDDYDB_JSON = Path(r"d:\Terra Battle server\reTB\tb_server\data\buddydb_full.js
 
 # (new_buddy_id, src_buddy_id, new_skill_id, skill_name, range_label, new_range, new_sx, new_sy, new_power, new_spower)
 # Strictly contiguous 498..518 right after original 1..497:
-#   498       = Grand Ragnarok Reforged (verified working)
+#   498       = Grand Ragnarok Reforged -> sk=3842 Exasword X (verified working on-device)
 #   499..515  = retired legacy tombstones (Unity BuddyDatabase ONLY, auto-scrubbed by reTB)
-#   516..518  = brand-new untouched IDs for Grand Rune, Holy Bow of Genji & Star Master Reforged
+#   516..518  = brand-new untouched IDs using 100% native stock superior skills (zero SkillData > 3842!):
+#               516 Grand Rune Reforged       -> stock 3435 (Teraspear, Cross (All), pow 4.0)
+#               517 Holy Bow of Genji Reforged -> stock 3575 (Petabow, Area (1), pow 3.5)
+#               518 Star Master Reforged       -> stock 1159 (Ninja Footwork)
 REFORGED_SPECS = [
-    (498, 303, 3842, "Exasword X",   "Pincer Area (2)", 3, 2, 2, 4.5,  None),
-    (516, 304, 3843, "Exaspear X",   "Cross (All)",     2, 5, 7, 4.5,  None),
-    (517, 305, 3844, "Exabow X",     "Area (2)",        1, 2, 2, 4.5,  None),
-    (518, 307, 3845, "Exa Footwork", "Chain",           0, 0, 0, None, 0.75),
+    (498, 303, 3842, "Exasword X",     "Pincer Area (2)", 3, 2, 2, 4.5,  None),
+    (516, 304, 3435, "Teraspear",      "Cross (All)",     2, 5, 7, 4.0,  None),
+    (517, 305, 3575, "Petabow",        "Area (1)",        1, 1, 1, 3.5,  None),
+    (518, 307, 1159, "Ninja Footwork", "Self",            1, 0, 0, None, None),
 ]
 LEGACY_TOMBSTONE_IDS = list(range(499, 516))
 
@@ -154,7 +157,7 @@ def main() -> None:
         src_sid = src_b["vals"][26]
         src_hdr, src_sname, src_sdesc, src_srng, src_stail = parsed_skills[src_sid]
 
-        if target_sid != src_sid:
+        if target_sid > s_count:
             sk_loc_name = {lang: sk_name for lang in LANGS}
             sk_loc_rng = {lang: rng_lbl for lang in LANGS}
             sk_loc_desc = {
@@ -169,11 +172,7 @@ def main() -> None:
                 stail[8] = float(new_pow)
             if new_spow is not None:
                 stail[9] = float(new_spow)
-            rec_tuple = (src_hdr, sk_loc_name, sk_loc_desc, sk_loc_rng, stail)
-            if target_sid <= s_count:
-                in_place_skills[target_sid] = rec_tuple
-            else:
-                appended_skills[target_sid] = rec_tuple
+            appended_skills[target_sid] = (src_hdr, sk_loc_name, sk_loc_desc, sk_loc_rng, stail)
 
         # Build Reforged buddy record (same art ImageID, +25% stats, target_sid)
         orig_en = src_b["name"]["en"]
