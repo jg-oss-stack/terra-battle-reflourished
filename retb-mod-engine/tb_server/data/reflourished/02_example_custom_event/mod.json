@@ -1,0 +1,60 @@
+{
+  "id": "example_custom_event",
+  "name": "Ejemplo: Evento y Unidad Custom (Plantilla)",
+  "version": "1.0.0",
+  "author": "Tu Nombre",
+  "description": "Plantilla desactivada por defecto. Activala o copiala a la carpeta externa 'mods/' para crear tus propios eventos de Trading Post, buffs de unidades/skills y banners.",
+  "enabled": false,
+  "priority": 200,
+  "news": [
+    {
+      "title": "Custom Event: Reflourished Festival!",
+      "title_ja": "カスタムイベント開催！",
+      "date": "2026-12",
+      "lines": [
+        "Special Trading Post festival active with discounted O companions and 10 Energy inbox gift!"
+      ]
+    }
+  ],
+  "holiday_events": [
+    {
+      "key": "reflourished_festival",
+      "name": {
+        "en": "Reflourished Festival at the Trading Post",
+        "ja": "Reflourishedフェスティバル"
+      },
+      "recurring": {
+        "month": 12,
+        "day": 15,
+        "days": 7
+      },
+      "first_year": 2026,
+      "human_lines": [
+        {
+          "en": "Welcome to the Reflourished Festival! Grab rare companions and enjoy 10 bonus Energy.",
+          "ja": "Reflourishedフェスティバルへようこそ！"
+        }
+      ],
+      "human_line_overrides": {},
+      "summary": [
+        {
+          "en": "Festival Trading Post deals + 10 Gifted Energy in your inbox.",
+          "ja": "特別交換アイテム＋エナジー10個プレゼント。"
+        }
+      ],
+      "gift_energy": 10,
+      "gift_core": 500,
+      "entries": [
+        {"_name": "Bahl O", "kind": 2, "targetBuddyID": 348, "targetCount": 1, "stock": 1, "items": [[181, 1500]]},
+        {"_name": "Grace O", "kind": 2, "targetBuddyID": 295, "targetCount": 1, "stock": 1, "items": [[181, 1500]]},
+        {"_name": "Metal Minion AA", "kind": 2, "targetBuddyID": 130, "targetCount": 1, "stock": 20, "items": [[181, 1000]]}
+      ]
+    }
+  ],
+  "skills_patch": [
+    {
+      "id": 1,
+      "emitRatio": 50
+    }
+  ]
+}

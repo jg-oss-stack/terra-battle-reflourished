@@ -1,0 +1,150 @@
+{
+  "id": "reflourished_core",
+  "name": "Terra Battle: Reflourished Core",
+  "version": "1.1.0",
+  "author": "Reflourished Team",
+  "description": "Balance y QoL estilo PVZ2 Reflourished: rebalance de unidades clasicas, x5 EXP en batallas y companions, todas las Collabs activas (FFXV, Mobius FF, The Last Story, Little Noah, TB2), sin botones de anuncios, rates offline mejorados y Trading Post ampliado.",
+  "enabled": true,
+  "priority": 100,
+  "qol": {
+    "hide_ad_buttons": true,
+    "enemy_exp_multiplier": 5.0,
+    "buddy_exp_multiplier": 5.0,
+    "summative_luck_cap": 50,
+    "trading_post_daily_rotation": true,
+    "trading_post_price_scale": 0.25,
+    "trading_post_max_core_cost": 800
+  },
+  "server_settings": {
+    "enable_licensed_collabs": true,
+    "enable_retired_events": true,
+    "strikes_back_tiers": true
+  },
+  "news": [
+    {
+      "title": "Terra Battle: Reflourished v1.1 QoL Update!",
+      "title_ja": "Terra Battle: Reflourished v1.1 稼働中！",
+      "date": "2026-12",
+      "lines": [
+        "All Collabs Unlocked in Arena -> Special Quests: Final Fantasy XV (Gladiolus), Mobius FF, The Last Story, Little Noah, Sarah (TB2), plus Jade Dragon & Captive Golem!",
+        "Fast Leveling: 5x Character EXP from all battles & Metal Zones, 5x Companion upgrade EXP, and cheap unlimited Metal Minions & Metal Tickets in the Trading Post.",
+        "Ad-Free Tavern: 'Watch Video' ad buttons are now hidden.",
+        "Static Offline News & Lineup Dialogs: instant viewing without WebView hangs.",
+        "Classic Starter Rebalance (Bahl, Grace, Kuscah) and boosted offline Pact rates (8% Z / 16% SS)."
+      ],
+      "lines_ja": [
+        "コラボクエスト全開放（FFXV、メビウスFF、ラストストーリー、リトルノア、サラ）。",
+        "キャラ経験値5倍＆おとも強化経験値5倍、交換所にメタルチケットとメタルミニオン常設。",
+        "広告視聴ボタンを非表示化。"
+      ]
+    }
+  ],
+  "units_patch": {
+    "chrdata": [
+      {
+        "chrID": 1,
+        "HPmax": 3850,
+        "ATKmax": 360,
+        "DEFmax": 300
+      },
+      {
+        "chrID": 3,
+        "HPmax": 3780,
+        "ATKmax": 355,
+        "DEFmax": 285
+      },
+      {
+        "chrID": 4,
+        "HPmax": 3550,
+        "SATKmax": 350,
+        "SDEFmax": 315
+      }
+    ]
+  },
+  "gacha_overrides": {
+    "banners": {
+      "truth": {
+        "rates": {
+          "6": 0.22,
+          "7": 0.16,
+          "8": 0.08,
+          "5+4": 0.54
+        }
+      },
+      "luck": {
+        "rates": {
+          "4": 0.04,
+          "5": 0.16,
+          "6": 0.34,
+          "7": 0.28,
+          "8": 0.18
+        }
+      }
+    }
+  },
+  "exchange_overrides": {
+    "permanent": [
+      {
+        "_name": "Reflourished: Metal Ticket",
+        "kind": 1,
+        "targetItemID": 50,
+        "targetCount": 1,
+        "stock": -1,
+        "items": [[181, 5]]
+      },
+      {
+        "_name": "Reflourished: Companion Ticket",
+        "kind": 1,
+        "targetItemID": 112,
+        "targetCount": 1,
+        "stock": -1,
+        "items": [[181, 10]]
+      },
+      {
+        "_name": "Reflourished: Fellowship Ticket",
+        "kind": 1,
+        "targetItemID": 81,
+        "targetCount": 1,
+        "stock": -1,
+        "items": [[181, 10]]
+      },
+      {
+        "_name": "Reflourished: EXP Boost",
+        "kind": 1,
+        "targetItemID": 55,
+        "targetCount": 1,
+        "stock": -1,
+        "items": [[181, 5]]
+      },
+      {
+        "_name": "Reflourished: Coin Boost",
+        "kind": 1,
+        "targetItemID": 56,
+        "targetCount": 1,
+        "stock": -1,
+        "items": [[181, 5]]
+      },
+      {
+        "_name": "Reflourished: Metal Minion AA (Buddy EXP)",
+        "kind": 2,
+        "targetBuddyID": 130,
+        "targetCount": 1,
+        "stock": -1,
+        "items": [[181, 5]]
+      },
+      {
+        "_name": "Reflourished: Metal Minion A (Buddy EXP)",
+        "kind": 2,
+        "targetBuddyID": 129,
+        "targetCount": 1,
+        "stock": -1,
+        "items": [[181, 2]]
+      }
+    ]
+  },
+  "event_flags": {
+    "EnableLiveMusic": true,
+    "achivements_enable": true,
+    "achive-1": true
+  }
+}

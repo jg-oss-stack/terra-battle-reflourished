@@ -1,0 +1,76 @@
+plugins {
+    id 'com.android.application'
+    id 'com.chaquo.python'
+}
+
+def retbRoot = (project.findProperty('retbRoot') ?: 'D:/Terra Battle server/reTB').toString()
+def wheelsDir = (project.findProperty('wheelsDir') ?: 'D:/Terra Battle server/reTBHost/android-wheels').toString()
+def otaManifestUrl = (project.findProperty('otaManifestUrl') ?: '').toString()
+def retbStage = file("${projectDir}/src/main/python/tb_server")
+
+tasks.register('stageRetb', Copy) {
+    doFirst {
+        if (!file("${retbRoot}/tb_server/app.py").exists()) {
+            throw new GradleException("reTB not found at ${retbRoot}")
+        }
+        delete retbStage
+    }
+    from("${retbRoot}/tb_server") {
+        exclude 'tests/**'
+        exclude '**/__pycache__/**'
+        exclude '**/*.log'
+        exclude 'logs/**'
+        exclude 'certs/**'
+        exclude 'gdresources/**'
+        exclude 'data/.wiki_cache/**'
+        exclude 'Cheat/**'
+    }
+    into retbStage
+}
+
+tasks.matching { it.name ==~ /merge.*PythonSources/ }.configureEach {
+    dependsOn 'stageRetb'
+}
+
+android {
+    namespace 'com.tbreflourished.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.mistwalkercorp.guardians'
+        minSdk 24
+        targetSdk 28
+        versionCode 170
+        versionName '5.5.7-Reflourished'
+        buildConfigField 'String', 'OTA_MANIFEST_URL', "\"${otaManifestUrl}\""
+        ndk {
+            abiFilters 'arm64-v8a'
+        }
+        python {
+            version '3.13'
+            if (System.getProperty('os.name').toLowerCase().contains('windows')) {
+                buildPython 'py', '-3.13'
+            } else {
+                buildPython 'python3.13'
+            }
+            extractPackages 'tb_server'
+            pip {
+                options '--find-links', file(wheelsDir).absolutePath
+                install 'pydantic==2.13.4'
+                install 'python-dotenv'
+                install 'fastapi'
+                install 'uvicorn'
+                install 'tzdata'
+            }
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
