@@ -196,7 +196,19 @@ class ReflourishedModManager:
                         priority=int(raw.get("priority", 100 if source == "bundled" else 200)),
                         raw=raw,
                     )
-                    # External mod with same id overrides bundled mod.
+                    # External mod with same id overrides bundled mod unless
+                    # the bundled mod is strictly newer (e.g. fresh APK install
+                    # over an older cached OTA copy).
+                    prev = discovered.get(mod_id)
+                    if prev is not None and source == "external" and prev.source == "bundled":
+                        def _vtuple(v: str) -> tuple[int, ...]:
+                            return tuple(int(p) if p.isdigit() else 0 for p in v.split("."))
+                        if _vtuple(pack.version) < _vtuple(prev.version):
+                            logger.info(
+                                "Reflourished: keeping newer bundled %s@%s over external@%s",
+                                mod_id, prev.version, pack.version,
+                            )
+                            continue
                     discovered[mod_id] = pack
 
             self._mods = sorted(discovered.values(), key=lambda m: (m.priority, m.mod_id))
@@ -672,6 +684,16 @@ class ReflourishedModManager:
         """Rotate Trading Post sets & stock every 24h instead of weekly."""
         return bool(self._qol_value("trading_post_daily_rotation", False))
 
+    def qol_trading_post_rotation_seconds(self) -> int:
+        """Custom Trading Post rotation interval in seconds (0 = use daily/weekly default)."""
+        try:
+            secs = int(self._qol_value("trading_post_rotation_seconds", 0))
+            if secs > 0:
+                return max(60, secs)
+        except (TypeError, ValueError):
+            pass
+        return 86400 if self.qol_trading_post_daily_rotation() else 0
+
     def qol_trading_post_price_scale(self) -> float:
         """Multiplier for expensive (>=300 Animata Core) Trading Post items."""
         try:
@@ -703,6 +725,31 @@ class ReflourishedModManager:
             return max(0, int(self._qol_value("daily_compensation_energy", 0)))
         except (TypeError, ValueError):
             return 0
+
+    def qol_shared_job_levels(self) -> bool:
+        """Keep all unlocked jobs synced to the character's highest level (never reset to Lv.1)."""
+        return bool(self._qol_value("shared_job_levels", False))
+
+    def qol_min_character_level(self) -> int:
+        """Minimum level floor for all characters (e.g. 25 = companions unlocked from start)."""
+        try:
+            return max(0, min(90, int(self._qol_value("min_character_level", 0))))
+        except (TypeError, ValueError):
+            return 0
+
+    def qol_sb_gain_multiplier(self) -> int:
+        """Multiplier for in-battle Skill Boost gains (e.g. 10 turns +0.1% into +1.0%)."""
+        try:
+            return max(1, int(self._qol_value("sb_gain_multiplier", 1)))
+        except (TypeError, ValueError):
+            return 1
+
+    def qol_luck_gain_multiplier(self) -> int:
+        """Multiplier for battle-end Luck gains (e.g. 10 turns +0.1 into +1.0)."""
+        try:
+            return max(1, int(self._qol_value("luck_gain_multiplier", 1)))
+        except (TypeError, ValueError):
+            return 1
 
     def apply_server_settings(self) -> None:
         """Apply safe boolean/config toggles (e.g. collabs, retired events) to settings."""

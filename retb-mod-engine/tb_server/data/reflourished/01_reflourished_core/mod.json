@@ -1,7 +1,7 @@
 {
   "id": "reflourished_core",
   "name": "Terra Battle: Reflourished Core",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "author": "Reflourished Team",
   "description": "Balance y QoL estilo PVZ2 Reflourished: rebalance de unidades clasicas, x5 EXP en batallas y companions, todas las Collabs activas (FFXV, Mobius FF, The Last Story, Little Noah, TB2), sin botones de anuncios, rates offline mejorados y Trading Post ampliado.",
   "enabled": true,
@@ -12,11 +12,22 @@
     "buddy_exp_multiplier": 5.0,
     "summative_luck_cap": 50,
     "trading_post_daily_rotation": true,
+    "trading_post_rotation_seconds": 3600,
     "trading_post_price_scale": 0.25,
     "trading_post_max_core_cost": 800,
     "free_stamina_refill": true,
     "free_energy_per_refill": 0,
-    "daily_compensation_energy": 500
+    "daily_compensation_energy": 500,
+    "shared_job_levels": true,
+    "min_character_level": 25,
+    "sb_gain_multiplier": 10,
+    "luck_gain_multiplier": 10
+  },
+  "addjob_costs": {
+    "1288": {
+      "2": { "coins": 14000, "items": [] },
+      "3": { "coins": 28000, "items": [] }
+    }
   },
   "server_settings": {
     "enable_licensed_collabs": true,
