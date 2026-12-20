@@ -28,17 +28,17 @@ OUT_UNITY3D = Path(r"d:\Terra Battle server\reflourished-aio\patched_data.unity3
 BUDDYDB_JSON = Path(r"d:\Terra Battle server\reTB\tb_server\data\buddydb_full.json")
 
 # (new_buddy_id, src_buddy_id, new_skill_id, skill_name, range_label, new_range, new_sx, new_sy, new_power, new_spower)
-# Strictly contiguous 498..501 right after original 1..497 (4 verified Z Reforged relics).
+# Strictly contiguous 498..518 right after original 1..497:
+#   498       = Grand Ragnarok Reforged (verified working)
+#   499..515  = retired legacy tombstones (Unity BuddyDatabase ONLY, auto-scrubbed by reTB)
+#   516..518  = brand-new untouched IDs for Grand Rune, Holy Bow of Genji & Star Master Reforged
 REFORGED_SPECS = [
     (498, 303, 3842, "Exasword X",   "Pincer Area (2)", 3, 2, 2, 4.5,  None),
-    (499, 304, 3843, "Exaspear X",   "Cross (All)",     2, 5, 7, 4.5,  None),
-    (500, 305, 3844, "Exabow X",     "Area (2)",        1, 2, 2, 4.5,  None),
-    (501, 307, 3845, "Exa Footwork", "Chain",           0, 0, 0, None, 0.75),
+    (516, 304, 3843, "Exaspear X",   "Cross (All)",     2, 5, 7, 4.5,  None),
+    (517, 305, 3844, "Exabow X",     "Area (2)",        1, 2, 2, 4.5,  None),
+    (518, 307, 3845, "Exa Footwork", "Chain",           0, 0, 0, None, 0.75),
 ]
-# Legacy tombstones (502..515) kept ONLY inside Unity's BuddyDatabase (NOT in buddydb_full.json)
-# so any older test _savedata containing IDs 502..515 boots past local save load without ANR,
-# then reTB's _scrub_invalid_buddies() immediately cleans them out on GET /userdata!
-LEGACY_TOMBSTONE_IDS = list(range(502, 516))
+LEGACY_TOMBSTONE_IDS = list(range(499, 516))
 
 LANGS = ("en", "ja", "fr", "de", "es", "zh_tw")
 
@@ -143,9 +143,11 @@ def main() -> None:
     new_buddydb_entries = []
     rarity_map = {2: "D", 3: "C", 4: "B", 5: "A", 6: "S", 7: "SS", 8: "Z"}
 
-    # Track next appended skill ID
+    # Track next appended skill ID and assemble buddy records keyed by ID so they
+    # are serialized in strictly ascending contiguous order (498..518, idx == ID - 1)!
     appended_skills: dict[int, tuple] = {}
     in_place_skills: dict[int, tuple] = {}
+    buddy_chunks_by_id: dict[int, bytes] = {}
 
     for (new_bid, src_bid, target_sid, sk_name, rng_lbl, new_rng, new_sx, new_sy, new_pow, new_spow) in REFORGED_SPECS:
         src_b = parsed_buddies[src_bid]
@@ -202,12 +204,14 @@ def main() -> None:
         btail = list(src_b["tail"])
         btail[0] = 1  # DropLevel = 1
 
-        new_buddy_bytes += write_loc(b_loc_name, fwd)
-        new_buddy_bytes += write_loc(b_loc_desc, fwd)
-        new_buddy_bytes += write_plain_str(src_b["sort_ja"])
-        new_buddy_bytes += struct.pack("<24i2f3i", *bvals)
-        new_buddy_bytes += struct.pack("<i", 3) + struct.pack("<3i", 0, 0, 0)
-        new_buddy_bytes += struct.pack("<5iI", *btail)
+        chunk = bytearray()
+        chunk += write_loc(b_loc_name, fwd)
+        chunk += write_loc(b_loc_desc, fwd)
+        chunk += write_plain_str(src_b["sort_ja"])
+        chunk += struct.pack("<24i2f3i", *bvals)
+        chunk += struct.pack("<i", 3) + struct.pack("<3i", 0, 0, 0)
+        chunk += struct.pack("<5iI", *btail)
+        buddy_chunks_by_id[new_bid] = bytes(chunk)
 
         new_buddydb_entries.append({
             "buddy_id": new_bid,
@@ -225,7 +229,7 @@ def main() -> None:
         })
         print(f"  + Buddy {new_bid} [{rarity_map.get(bvals[4])}] {ref_en:28s} img={bvals[10]:3d} max={bvals[16:21]} -> sk={target_sid} {sk_name} ({rng_lbl})")
 
-    # Append safe legacy tombstones (502..515) in Unity BuddyDatabase ONLY (cloned from Star Master 307)
+    # Safe legacy tombstones (499..515) in Unity BuddyDatabase ONLY (cloned from Star Master 307)
     tomb_src = parsed_buddies[307]
     for tid in LEGACY_TOMBSTONE_IDS:
         t_loc_name = {lang: f"Legacy Relic #{tid}" for lang in LANGS}
@@ -239,12 +243,20 @@ def main() -> None:
         tvals[28] = 0
         ttail = list(tomb_src["tail"])
         ttail[0] = 1
-        new_buddy_bytes += write_loc(t_loc_name, fwd)
-        new_buddy_bytes += write_loc(t_loc_desc, fwd)
-        new_buddy_bytes += write_plain_str(tomb_src["sort_ja"])
-        new_buddy_bytes += struct.pack("<24i2f3i", *tvals)
-        new_buddy_bytes += struct.pack("<i", 3) + struct.pack("<3i", 0, 0, 0)
-        new_buddy_bytes += struct.pack("<5iI", *ttail)
+        chunk = bytearray()
+        chunk += write_loc(t_loc_name, fwd)
+        chunk += write_loc(t_loc_desc, fwd)
+        chunk += write_plain_str(tomb_src["sort_ja"])
+        chunk += struct.pack("<24i2f3i", *tvals)
+        chunk += struct.pack("<i", 3) + struct.pack("<3i", 0, 0, 0)
+        chunk += struct.pack("<5iI", *ttail)
+        buddy_chunks_by_id[tid] = bytes(chunk)
+
+    # Emit in strictly ascending contiguous ID order (498..518) so idx == ID - 1!
+    max_bid = max(buddy_chunks_by_id.keys())
+    for bid in range(498, max_bid + 1):
+        assert bid in buddy_chunks_by_id, f"Gap in BuddyDatabase at ID {bid}!"
+        new_buddy_bytes += buddy_chunks_by_id[bid]
 
     # Serialize full SkillData (1..max_sid) cleanly
     max_sid = max([s_count] + list(appended_skills.keys()))

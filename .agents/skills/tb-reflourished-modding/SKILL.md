@@ -22,10 +22,10 @@ Script: `reflourished-aio/patch_unity_databases.py` (auto-injected by `reflouris
    - Original `BuddyDatabase` (`path_id = 13474` in `resources.assets`) holds strictly contiguous IDs `1..497`.
    - New companions MUST start at `498` with zero gaps (`498, 499, 500, ...`) and contiguous `SortID` (`506+`).
    - Use `kind = 2` (Rare) matching verified Z companions.
-2. **Never Shrink `BuddyDatabase` Below Previously Shipped IDs:**
-   - Unity reads local `_savedata` on the very first loading screen *before* connecting to `reTB`.
-   - If a save contains a retired ID beyond `BuddyDatabase.Length`, Unity freezes/ANRs at boot.
-   - **Rule:** Keep harmless `LEGACY_TOMBSTONE_IDS` (e.g. `502..515`) inside Unity's `BuddyDatabase` ONLY, and omit them from `reTB/tb_server/data/buddydb_full.json`. `reTB`'s `_scrub_invalid_buddies()` in `handlers/userdata/state.py` will automatically remove them on login.
+2. **Never Shrink `BuddyDatabase` & Never Reuse a Retired `buddyID`:**
+   - Unity reads local `_savedata` on the very first loading screen *before* connecting to `reTB`. If a save contains a retired ID beyond `BuddyDatabase.Length`, Unity freezes/ANRs at boot.
+   - **Never recycle/reassign a previously shipped or tested `buddyID` to a different companion** — Unity/client cache can render recycled IDs blank (no image, no skill) even inside the Trading Post!
+   - **Rule:** Always retire old IDs as harmless `LEGACY_TOMBSTONE_IDS` inside Unity's `BuddyDatabase` ONLY (omitted from `reTB/tb_server/data/buddydb_full.json` so `_scrub_invalid_buddies()` removes them on login), and always allocate **brand-new untouched IDs** (`max_id + 1`, serialized in strictly ascending contiguous order so `idx == ID - 1`).
 3. **Stats & Power Boosts Are Always Safe:**
    - Boosting `ATK/DEF/SATK/SDEF` (`min` and `max`) by `+25%` (`ceil(v * 1.25)`) and raising `power` (`3.5 → 4.5`, etc.) on appended `SkillData` (`path_id = 12700`, IDs `3842+`) works cleanly.
    - Reusing the source companion's `ImageID` (same art) requires zero extra `BuddyImages` assets.

@@ -40,7 +40,7 @@ index 97b3cd4..b8be9c7 100644
  
      # Cap the per-worker sync-handler threadpool if configured. Runs inside the
 diff --git a/tb_server/data/buddydb_full.json b/tb_server/data/buddydb_full.json
-index e8b8195..a5dc206 100644
+index e8b8195..e85c144 100644
 --- a/tb_server/data/buddydb_full.json
 +++ b/tb_server/data/buddydb_full.json
 @@ -1 +1,12739 @@
@@ -12499,7 +12499,7 @@ index e8b8195..a5dc206 100644
 +      "same_bonus_bias": 1
 +    },
 +    {
-+      "buddy_id": 499,
++      "buddy_id": 516,
 +      "name": {
 +        "en": "Grand Rune Reforged",
 +        "ja": "グラン・ルーン・改",
@@ -12524,7 +12524,7 @@ index e8b8195..a5dc206 100644
 +      "same_bonus_bias": 1
 +    },
 +    {
-+      "buddy_id": 500,
++      "buddy_id": 517,
 +      "name": {
 +        "en": "Holy Bow of Genji Reforged",
 +        "ja": "源氏の神弓・改",
@@ -12549,7 +12549,7 @@ index e8b8195..a5dc206 100644
 +      "same_bonus_bias": 1
 +    },
 +    {
-+      "buddy_id": 501,
++      "buddy_id": 518,
 +      "name": {
 +        "en": "Star Master Reforged",
 +        "ja": "スピードマスター・改",
@@ -12966,20 +12966,20 @@ index 7c198f8..1b8f864 100644
      exp_bonus = additional_exp * lucky_pct // 100
  
 diff --git a/tb_server/handlers/userdata/buddy_consts.py b/tb_server/handlers/userdata/buddy_consts.py
-index 7da644c..7f173bf 100644
+index 7da644c..68847f8 100644
 --- a/tb_server/handlers/userdata/buddy_consts.py
 +++ b/tb_server/handlers/userdata/buddy_consts.py
 @@ -117,7 +117,14 @@ BUDDY_TRUTH_IDS = [
      230, 231, 232, 241, 242, 243, 244, 246, 247, 248, 249, 252, 253, 259, 303, 304,
      305, 306, 307, 371, 372, 373, 374, 377, 378, 379, 380, 410, 411, 412, 413, 414,
      415,
-+    # Reflourished Reforged Z Companions (4 pinnacle relics, rare lower-weight chase pulls)
-+    498, 499, 500, 501,
++    # Reflourished Reforged Z Companions (4 pinnacle relics on untouched IDs, rare chase pulls)
++    498, 516, 517, 518,
  ]
 +
-+# Reflourished Reforged Z companions (IDs 498..501) drop at 0.35x relative weight
++# Reflourished Reforged Z companions (IDs 498, 516..518) drop at 0.35x relative weight
 +# inside the Z rarity bucket so they remain rare chase pulls.
-+REFORGED_BUDDY_IDS: "frozenset[int]" = frozenset(range(498, 502))
++REFORGED_BUDDY_IDS: "frozenset[int]" = frozenset({498, 516, 517, 518})
 +REFORGED_BUDDY_WEIGHT: float = 0.35
  # Companions of Fellowship pool: the full in-game wiki listing (Companions of
  # Fellowship page), four rarity classes: A=26, B=38, C=41, D=40 = 145 buddies,
