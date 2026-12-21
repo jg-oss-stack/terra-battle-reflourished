@@ -41,11 +41,22 @@ Script: `reflourished-aio/patch_unity_databases.py` (auto-injected by `reflouris
 
 ---
 
-## 2. Buffing Character Stats (`patchData.zip` vs `ChrDatabase`)
+## 2. Buffing Character Stats & Skills (`patchData.zip` vs `ChrDatabase`)
 
-- **`patchData.zip` (`units_patch.chrdata`):** ONLY safely patches `chrID`s that **already exist** in base `reTB/tb_server/data/patchData.zip` (`patchRawData.json`).
-- **NEVER emit partial `chrdata` objects** (missing `LV`, `skills`, `ImageID`, `Gender`, `Species`, etc.) for v4/v5 characters (like TB2 units) that aren't in base `patchRawData.json` — `ChrDatabase.ApplyPatch` will freeze/crash on the first loading screen!
-- To buff v4/v5 units not in `patchRawData.json`, patch their `HPmin..SDEFmax` directly inside `ChrDatabase` (`path_id = 12688`) in `data.unity3d`.
+- **`ChrDatabase` (`path_id = 12688`) Integrity Check (PROVEN ON-DEVICE):**
+  - **NEVER edit `ChrDatabase` raw bytes directly inside `data.unity3d`!** Even a 16-byte in-place skill swap on Sarah (`5163`) triggers Terra Battle's post-`/userdata` integrity check, which silently calls `Application.Quit()` (`Activity.finish()`) 150ms after login!
+  - By contrast, `BuddyDatabase` (`path_id = 13474`) and `SkillData` (`path_id = 12700`) have NO such tamper check.
+- **`patchData.zip` (`units_patch.chrdata`):**
+  - Mistwalker's official runtime patch channel (`ChrDatabase.ApplyPatch`).
+  - **NEVER emit partial `chrdata` objects** (missing `LV`, `skills`, `ImageID`, `Gender`, `Species`, etc.) for v4/v5 characters not already in base `patchRawData.json` — `ChrDatabase.ApplyPatch` will freeze/crash on the first loading screen.
+  - To modify v4/v5 units (like Sarah / TB2 units) or prototype a new unit safely, either supply a **100% complete** `chrdata` object matching the exact `patchRawData.json` schema, or locate and disable the `ChrDatabase` validator in `libil2cpp.so`.
+
+---
+
+## 2b. Android 11–16 Stability (`-systemallocator` & Clean Process Exit)
+
+- **16 GB Allocator Bug (PROVEN ON-DEVICE):** Unity 2017.4.37f1's default allocator (`libunity.so 0x157a50`) uses a hardcoded 16 GB virtual-address lookup table (`"Using memoryadresses from more that 16GB of memory"`). On Android 11–16 (Scudo 64-bit allocator), pointers >16 GB apart cause a `SIGSEGV` while holding the allocator mutex (`0x157598`), trapping `UnityMain` and deadlocking `"main"` + `"UnityChoreographer"` (ANR).
+- **Mandatory Fix in `ReflourishedAct.java`:** Always inject `-systemallocator` into `getIntent().putExtra("unity", ...)` before `new UnityPlayer(this)`, call `Process.killProcess(Process.myPid())` in `onDestroy()` after `UnityPlayer.quit()` (so Unity 2017 never leaves a zombie process), and forward `onTrimMemory(TRIM_MEMORY_RUNNING_LOW+)` to Unity + Python `gc.collect()`.
 
 ---
 

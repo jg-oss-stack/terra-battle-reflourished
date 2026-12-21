@@ -79,6 +79,7 @@ public final class ReflourishedAct extends Activity {
     private volatile String pendingUpdateVersion = "";
     private volatile String pendingUpdateUrl = "";
     private volatile Object unityPlayer;
+    private volatile boolean unityLaunched;
     private volatile boolean destroyed;
     private volatile boolean resumed;
     private volatile boolean focused;
@@ -471,9 +472,24 @@ public final class ReflourishedAct extends Activity {
 
     private void showUnity() {
         try {
+            // Bypass Unity 2017.4's broken 16GB virtual-address table ("Using memoryadresses from more that 16GB of memory")
+            // which crashes/deadlocks under Android 11-16's Scudo 64-bit allocator.
+            Intent launchIntent = getIntent();
+            if (launchIntent == null) {
+                launchIntent = new Intent();
+                setIntent(launchIntent);
+            }
+            String unityArgs = launchIntent.getStringExtra("unity");
+            if (unityArgs == null || !unityArgs.contains("-systemallocator")) {
+                launchIntent.putExtra("unity", (unityArgs == null || unityArgs.isEmpty())
+                        ? "-systemallocator"
+                        : (unityArgs + " -systemallocator"));
+            }
+
             Class<?> type = Class.forName("com.unity3d.player.UnityPlayer");
             Constructor<?> ctor = type.getConstructor(Context.class);
             unityPlayer = ctor.newInstance(this);
+            unityLaunched = true;
             setContentView((View) unityPlayer);
             callUnity("requestFocus");
             if (resumed) callUnity("resume");
@@ -700,7 +716,24 @@ public final class ReflourishedAct extends Activity {
     @Override protected void onPause() { resumed = false; callUnity("pause"); super.onPause(); }
     @Override public void onWindowFocusChanged(boolean hasFocus) { super.onWindowFocusChanged(hasFocus); focused = hasFocus; callUnity("windowFocusChanged", new Class<?>[]{boolean.class}, hasFocus); }
     @Override public void onConfigurationChanged(Configuration config) { super.onConfigurationChanged(config); callUnity("configurationChanged", new Class<?>[]{Configuration.class}, config); }
-    @Override public void onLowMemory() { super.onLowMemory(); callUnity("lowMemory"); }
+    private void trimPythonMemory() {
+        STARTUP.execute(() -> {
+            try {
+                if (Python.isStarted()) {
+                    Python.getInstance().getModule("aio_boot").callAttr("trim_memory");
+                }
+            } catch (Throwable ignored) { }
+        });
+    }
+
+    @Override public void onLowMemory() { super.onLowMemory(); callUnity("lowMemory"); trimPythonMemory(); }
+    @Override public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        if (level >= TRIM_MEMORY_RUNNING_LOW) {
+            callUnity("lowMemory");
+            trimPythonMemory();
+        }
+    }
     @Override protected void onNewIntent(Intent intent) { super.onNewIntent(intent); setIntent(intent); callUnity("newIntent", new Class<?>[]{Intent.class}, intent); }
     @Override public boolean dispatchKeyEvent(KeyEvent event) {
         return event.getAction() == KeyEvent.ACTION_MULTIPLE
@@ -709,7 +742,18 @@ public final class ReflourishedAct extends Activity {
     @Override public boolean onKeyUp(int keyCode, KeyEvent event) { return injectUnityEvent(event) || super.onKeyUp(keyCode, event); }
     @Override public boolean onTouchEvent(MotionEvent event) { return injectUnityEvent(event) || super.onTouchEvent(event); }
     @Override public boolean dispatchGenericMotionEvent(MotionEvent event) { return injectUnityEvent(event) || super.dispatchGenericMotionEvent(event); }
-    @Override protected void onDestroy() { destroyed = true; callUnity("quit"); unityPlayer = null; super.onDestroy(); }
+    @Override protected void onDestroy() {
+        destroyed = true;
+        boolean shouldExit = unityLaunched;
+        callUnity("quit");
+        unityPlayer = null;
+        super.onDestroy();
+        if (shouldExit) {
+            // Unity 2017 libunity.so cannot safely re-initialize in the same process after quit/crash.
+            // Exiting cleanly prevents zombie-process hangs on next launch (no manual Force Stop needed).
+            android.os.Process.killProcess(android.os.Process.myPid());
+        }
+    }
 
     private static Throwable unwrap(Throwable t) {
         Throwable cur = t;

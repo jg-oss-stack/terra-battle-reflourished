@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import gc
 import logging
 import os
 import shutil
@@ -20,6 +21,41 @@ _ota_status = ""
 _last_server_error = ""
 _latest_apk_version = ""
 _apk_download_url = ""
+_UNITY_CACHE_EPOCH = "v1.1.9"
+
+
+def _wipe_unity_cache(data_dir: str, ext_dir: str) -> None:
+    """Delete Unity AssetBundle cache directories so updated ENCA banners load cleanly."""
+    candidates = [
+        Path(data_dir).parent / "cache" / "UnityCache",
+        Path(data_dir) / "UnityCache",
+    ]
+    if ext_dir:
+        candidates.append(Path(ext_dir).parent / "cache" / "UnityCache")
+        candidates.append(Path(ext_dir) / "UnityCache")
+    for cache_dir in candidates:
+        if cache_dir.is_dir():
+            shutil.rmtree(cache_dir, ignore_errors=True)
+
+
+def _clear_unity_cache_once(base: str, data_dir: str, ext_dir: str) -> None:
+    """Clear stale UnityCache once per APK epoch so new banners (e.g. Melting Pot) appear immediately."""
+    marker = Path(base) / "unity_cache_epoch.txt"
+    try:
+        if marker.is_file() and marker.read_text(encoding="utf-8").strip() == _UNITY_CACHE_EPOCH:
+            return
+        _wipe_unity_cache(data_dir, ext_dir)
+        marker.write_text(_UNITY_CACHE_EPOCH, encoding="utf-8")
+    except Exception as exc:
+        log.warning("UnityCache one-time clean skipped: %s", exc)
+
+
+def trim_memory() -> None:
+    """Reclaim temporary Python objects under Android memory pressure."""
+    try:
+        gc.collect()
+    except Exception:
+        pass
 
 
 def get_import_percent() -> int:
@@ -59,6 +95,8 @@ def _configure_env(data_dir: str, ext_dir: str, gdresources_dir: str = "") -> tu
     os.environ["RETB_DB_PATH"] = os.path.join(base, "retb.db")
     os.environ["RETB_GDRESOURCES_PATH"] = resolved_gd
     os.environ["RETB_MODS_PATH"] = mods_dir
+    os.environ.setdefault("RETB_THREADPOOL_SIZE", "4")
+    _clear_unity_cache_once(base, data_dir, ext_dir)
     os.chdir(base)
     return base, mods_dir
 
@@ -87,12 +125,7 @@ def run_ota_check(data_dir: str, ext_dir: str, default_manifest_url: str = "", g
         if updated:
             _ota_status = f"Actualizado: {', '.join(updated)}"
             # Clear stale Unity AssetBundle cache so updated OTA banners load immediately
-            for cache_dir in (
-                Path(data_dir).parent / "cache" / "UnityCache",
-                Path(ext_dir).parent / "cache" / "UnityCache" if ext_dir else None,
-            ):
-                if cache_dir is not None and cache_dir.is_dir():
-                    shutil.rmtree(cache_dir, ignore_errors=True)
+            _wipe_unity_cache(data_dir, ext_dir)
         else:
             _ota_status = ""
         return str(res.get("status", "ok"))
@@ -141,6 +174,7 @@ def _serve() -> None:
             port=8080,
             log_level="warning",
             access_log=False,
+            limit_concurrency=16,
             loop="asyncio",
         )
         server = uvicorn.Server(config)

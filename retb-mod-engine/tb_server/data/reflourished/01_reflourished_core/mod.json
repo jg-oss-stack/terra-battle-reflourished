@@ -1,7 +1,7 @@
 {
   "id": "reflourished_core",
   "name": "Terra Battle: Reflourished Core",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "author": "Reflourished Team",
   "description": "Balance y QoL estilo PVZ2 Reflourished: rebalance de unidades clasicas, x5 EXP en batallas y companions, todas las Collabs activas (FFXV, Mobius FF, The Last Story, Little Noah, TB2), sin botones de anuncios, rates offline mejorados y Trading Post ampliado.",
   "enabled": true,
@@ -10,7 +10,7 @@
     "hide_ad_buttons": true,
     "enemy_exp_multiplier": 5.0,
     "buddy_exp_multiplier": 5.0,
-    "summative_luck_cap": 50,
+    "summative_luck_cap": 100,
     "trading_post_daily_rotation": true,
     "trading_post_rotation_seconds": 3600,
     "trading_post_price_scale": 0.25,

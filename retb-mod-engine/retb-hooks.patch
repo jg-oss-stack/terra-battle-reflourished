@@ -1,4 +1,4 @@
-diff --git a/tb_server/app.py b/tb_server/app.py
+﻿diff --git a/tb_server/app.py b/tb_server/app.py
 index 447e864..1a8851d 100644
 --- a/tb_server/app.py
 +++ b/tb_server/app.py
@@ -19,10 +19,18 @@ index 447e864..1a8851d 100644
      f_app.include_router(auth_router)
      f_app.include_router(userdata_router)
 diff --git a/tb_server/core/app_lifespan.py b/tb_server/core/app_lifespan.py
-index 97b3cd4..b8be9c7 100644
+index 97b3cd4..27ca106 100644
 --- a/tb_server/core/app_lifespan.py
 +++ b/tb_server/core/app_lifespan.py
-@@ -19,6 +19,7 @@ from tb_server.models import load_chr_buddy_data, load_chr_species
+@@ -2,6 +2,7 @@
+ # -*- coding: utf-8 -*-
+ """Lifespan management for the FastAPI application."""
+ 
++import gc
+ import logging
+ import os
+ import sqlite3
+@@ -19,6 +20,7 @@ from tb_server.models import load_chr_buddy_data, load_chr_species
  from tb_server.models.game_data import load_game_data
  from tb_server.modules.events import setup_event_logging
  from tb_server.modules.metrics import metrics
@@ -30,7 +38,7 @@ index 97b3cd4..b8be9c7 100644
  from tb_server.modules.storage import storage
  
  if TYPE_CHECKING:
-@@ -83,6 +84,8 @@ async def lifespan(app: "FastAPI") -> "AsyncGenerator[None]":
+@@ -83,6 +85,8 @@ async def lifespan(app: "FastAPI") -> "AsyncGenerator[None]":
      # models (instead of re-reading the JSON files on every login / request).
      _ = load_chr_buddy_data()
      _ = load_chr_species()
@@ -39,6 +47,15 @@ index 97b3cd4..b8be9c7 100644
      _ = load_game_data()
  
      # Cap the per-worker sync-handler threadpool if configured. Runs inside the
+@@ -98,6 +102,8 @@ async def lifespan(app: "FastAPI") -> "AsyncGenerator[None]":
+     # Wire the SQLite session store and hydrate the session state from it so the
+     # roster + per-char SB/Luck/jobs survive a server restart.
+     init_session_persistence()
++    # Immediately reclaim temporary JSON/Pydantic boot buffers on mobile devices.
++    gc.collect()
+     logger.info("=" * 60)
+     logger.info("Terra Battle client supported : v%s", settings.tb_version)
+     logger.info("Starting reTB on http://%s:%s (workers=%s)",
 diff --git a/tb_server/data/buddydb_full.json b/tb_server/data/buddydb_full.json
 index e8b8195..e85c144 100644
 --- a/tb_server/data/buddydb_full.json

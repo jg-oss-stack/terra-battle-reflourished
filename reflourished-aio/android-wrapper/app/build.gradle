@@ -43,7 +43,7 @@ android {
         versionCode 170
         versionName '5.5.7-Reflourished'
         buildConfigField 'String', 'OTA_MANIFEST_URL', "\"${otaManifestUrl}\""
-        buildConfigField 'String', 'APP_UPDATE_VERSION', '"1.1.8"'
+        buildConfigField 'String', 'APP_UPDATE_VERSION', '"1.1.9"'
         buildConfigField 'String', 'APK_DRIVE_URL', '"https://drive.google.com/drive/folders/1qSzAJ0S-6zwRYwV5hTutaxI_WpXhQeHP?usp=drive_link"'
         ndk {
             abiFilters 'arm64-v8a'
