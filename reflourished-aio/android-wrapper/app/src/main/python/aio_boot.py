@@ -21,7 +21,7 @@ _ota_status = ""
 _last_server_error = ""
 _latest_apk_version = ""
 _apk_download_url = ""
-_UNITY_CACHE_EPOCH = "v1.1.9"
+_UNITY_CACHE_EPOCH = "v1.1.9b"
 
 
 def _wipe_unity_cache(data_dir: str, ext_dir: str) -> None:
@@ -95,7 +95,6 @@ def _configure_env(data_dir: str, ext_dir: str, gdresources_dir: str = "") -> tu
     os.environ["RETB_DB_PATH"] = os.path.join(base, "retb.db")
     os.environ["RETB_GDRESOURCES_PATH"] = resolved_gd
     os.environ["RETB_MODS_PATH"] = mods_dir
-    os.environ.setdefault("RETB_THREADPOOL_SIZE", "4")
     _clear_unity_cache_once(base, data_dir, ext_dir)
     os.chdir(base)
     return base, mods_dir
@@ -174,7 +173,6 @@ def _serve() -> None:
             port=8080,
             log_level="warning",
             access_log=False,
-            limit_concurrency=16,
             loop="asyncio",
         )
         server = uvicorn.Server(config)
