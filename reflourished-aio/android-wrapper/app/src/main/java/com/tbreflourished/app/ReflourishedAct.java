@@ -62,6 +62,17 @@ import java.util.concurrent.atomic.AtomicReference;
  *   4. Instantiates com.unity3d.player.UnityPlayer via reflection and launches the game.
  */
 public final class ReflourishedAct extends Activity {
+    static {
+        // Load reTB's libhighaddressfix.so FIRST (before Chaquopy/Unity) so its .init_array
+        // soaks high 64-bit VA space and keeps all allocations < 4 GB, preventing Unity 2017.4's
+        // "Using memoryadresses from more that 16GB of memory" SIGSEGV / ANR deadlock on Android 11-16.
+        try {
+            System.loadLibrary("highaddressfix");
+        } catch (Throwable t) {
+            Log.w("TBReflourished", "libhighaddressfix.so not loaded: " + t);
+        }
+    }
+
     private static final String TAG = "TBReflourished";
     private static final int REQ_PICK_ASSETS = 9401;
     private static final int GUARD_LIMIT = 64;

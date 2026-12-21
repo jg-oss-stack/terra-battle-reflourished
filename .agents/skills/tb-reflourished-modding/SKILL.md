@@ -53,10 +53,13 @@ Script: `reflourished-aio/patch_unity_databases.py` (auto-injected by `reflouris
 
 ---
 
-## 2b. Android 11–16 Stability (`-systemallocator` & Clean Process Exit)
+## 2b. Android 11–16 Stability (`libhighaddressfix.so` & Clean Process Exit)
 
-- **16 GB Allocator Bug (PROVEN ON-DEVICE):** Unity 2017.4.37f1's default allocator (`libunity.so 0x157a50`) uses a hardcoded 16 GB virtual-address lookup table (`"Using memoryadresses from more that 16GB of memory"`). On Android 11–16 (Scudo 64-bit allocator), pointers >16 GB apart cause a `SIGSEGV` while holding the allocator mutex (`0x157598`), trapping `UnityMain` and deadlocking `"main"` + `"UnityChoreographer"` (ANR).
-- **Mandatory Fix in `ReflourishedAct.java`:** Always inject `-systemallocator` into `getIntent().putExtra("unity", ...)` before `new UnityPlayer(this)`, call `Process.killProcess(Process.myPid())` in `onDestroy()` after `UnityPlayer.quit()` (so Unity 2017 never leaves a zombie process), and forward `onTrimMemory(TRIM_MEMORY_RUNNING_LOW+)` to Unity + Python `gc.collect()`.
+- **16 GB Allocator Bug (PROVEN ON-DEVICE):** Unity 2017.4.37f1's default allocator (`libunity.so 0x157a50`) uses a hardcoded 16 GB virtual-address lookup table (`"Using memoryadresses from more that 16GB of memory"`). Release builds ignore `-systemallocator`. On Android 11–16 (Scudo 64-bit allocator), pointers >16 GB apart cause a `SIGSEGV` while holding the allocator mutex (`0x157598`), trapping `UnityMain` and deadlocking `"main"` + `"UnityChoreographer"` (ANR).
+- **Mandatory Fix in `ReflourishedAct.java`:**
+  1. Load `reTB`'s native `libhighaddressfix.so` (`tbfix`) in a **`static { System.loadLibrary("highaddressfix"); }`** block at the very top of `ReflourishedAct` (runs before Chaquopy & Unity, soaking high VA space so all allocations stay `< 4 GB`).
+  2. Call `Process.killProcess(Process.myPid())` in `onDestroy()` after `UnityPlayer.quit()` (so Unity 2017 never leaves a zombie process).
+  3. Forward `onTrimMemory(TRIM_MEMORY_RUNNING_LOW+)` to Unity + Python `gc.collect()`, and **never** set `limit_concurrency` or tiny `RETB_THREADPOOL_SIZE` on localhost Uvicorn (burst AssetBundle downloads after a `UnityCache` wipe will otherwise hit `HTTP 503`).
 
 ---
 
