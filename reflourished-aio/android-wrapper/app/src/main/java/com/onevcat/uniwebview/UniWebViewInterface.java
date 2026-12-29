@@ -55,29 +55,26 @@ public class UniWebViewInterface {
     private static final Map<String, AlertDialog> DIALOGS = new ConcurrentHashMap<>();
 
     private static final String STATIC_NEWS_TEXT =
-            "Terra Battle: Reflourished v1.1.7 (Offline)\n"
-            + "==========================================\n\n"
-            + "• Active Events (Side-by-Side in Tavern):\n"
-            + "  - Pact of Truth: Winter Festival 2026 (Custom Banner + Ice Buffs)\n"
-            + "  - Pact of Fate: TB2 & All-Collabs Guardians (21 Units: TB2, FFXV\n"
-            + "    Noctis, The Last Story, Mobius FF, Little Noah & Lucia — 2x Z on 10-pull)\n\n"
-            + "• MEGA Endgame Overhaul (All Unique Drops Preserved):\n"
-            + "  - Arena 9100-9102: SS/Z Companion Vault, Rare Job/Recode Material Vault\n"
-            + "    & Collab Guardian Super Challenge.\n"
-            + "  - Eidolon Forest (4100-4111): 12 Solo Super Bosses dropping Grand\n"
-            + "    Ragnarok, Grand Rune, Holy Bow of Genji, Eternity Hourglass, Star\n"
-            + "    Master & playable Eidolon Λ / Boss Λ units!\n"
-            + "  - Tower of Temptation (9010-9013): Alika, Gugba, Bajanna & Zeera\n"
-            + "    upgraded into 4 themed Endgame Towers.\n"
-            + "  - Quick Farm & Classic Events: Blade Falcon, Bone Killer, Ethereal,\n"
-            + "    KINO World, 8-Bit Rush, Captive Golem & Jade Dragon upgraded!\n\n"
-            + "• Progression & QoL:\n"
-            + "  - Shared Job Levels (unlocking/switching jobs keeps highest level).\n"
-            + "  - Companions unlocked from start (all units floor at Lv. 25).\n"
+            "Terra Battle: Reflourished v1.2.0 (End of the Year Update)\n"
+            + "==========================================================\n\n"
+            + "• Active Event (Live on BOTH Pact of Truth & Pact of Fate):\n"
+            + "  - End of the Year 2026 All-Stars Banner: ALL 132 Units including EVERY\n"
+            + "    Collab (TB2, FFXV Noctis, The Last Story, Mobius FF, Little Noah &\n"
+            + "    Lucia — 15% Z / 25% SS / 25% S + 1x Class Z guaranteed on 10-pull!)\n\n"
+            + "• Endgame Overhaul & Reforged Relics:\n"
+            + "  - 4 Pinnacle Z Reforged Companions: Grand Ragnarok, Grand Rune,\n"
+            + "    Holy Bow of Genji & Star Master Reforged.\n"
+            + "  - Tiered Early/Mid/Endgame Drops across Melting Pot I-III (custom\n"
+            + "    banners), Towers of Temptation (9010-9013), 12 Solo Eidolons\n"
+            + "    (4100-4111) & Captive Golem (2008).\n\n"
+            + "• Progression, QoL & Stability:\n"
+            + "  - 100% Cumulative Team Luck (cap 100 + overflow boosts C/D + Cores/Coins).\n"
+            + "  - Shared Job Levels & Companions unlocked from start (Lv. 25 floor).\n"
             + "  - 25% Battle-End Luck (+1.0/+2.0/+3.0) & 25% Battle-End Skill Boost (+1.0%).\n"
-            + "  - 1-Hour Trading Post Refresh + 75% Off (800 Animata Core cap).\n"
-            + "  - 5x Character & Companion EXP + Free Stamina Refills + Daily +500 Energy.\n"
-            + "  - Summative Luck Rework (cap 50 + overflow Animata Cores & Coins).\n\n"
+            + "  - 1-Hour Trading Post Refresh + 75% Off + Lustrous Tail (5 Cores).\n"
+            + "  - 4 Daily Quests/Day (2 slots rotating every 12h AM/PM UTC).\n"
+            + "  - 5x EXP + Free Stamina Refills + Daily +250 Energy.\n"
+            + "  - Android 15/16 Stability Fix (libhighaddressfix.so + auto UnityCache wipe).\n\n"
             + "• Source & Automatic OTA Updates:\n"
             + "  - github.com/jg-oss-stack/terra-battle-reflourished";
 
@@ -224,10 +221,23 @@ public class UniWebViewInterface {
     private static String normalizeRank(String raw) {
         if (raw == null) return "";
         String up = raw.trim().toUpperCase(Locale.US);
-        if (up.equals("Z") || up.equals("SS") || up.equals("S") || up.equals("A") || up.equals("B") || up.equals("C")) {
+        if (up.equals("Z") || up.equals("SS") || up.equals("S") || up.equals("A") || up.equals("B") || up.equals("C") || up.equals("D")) {
             return up;
         }
         return "";
+    }
+
+    private static int rankOrder(String rank) {
+        switch (rank) {
+            case "Z":  return 0;
+            case "SS": return 1;
+            case "S":  return 2;
+            case "A":  return 3;
+            case "B":  return 4;
+            case "C":  return 5;
+            case "D":  return 6;
+            default:   return 99;
+        }
     }
 
     private static int rankColor(String rank) {
@@ -349,6 +359,7 @@ public class UniWebViewInterface {
             currentSection.rows.add(new LineupRow(effectiveRank, unitName, rateStr, rateVal));
             currentSection.totalRate += rateVal;
         }
+        sections.sort((a, b) -> Integer.compare(rankOrder(a.rank), rankOrder(b.rank)));
         return sections;
     }
 
@@ -374,7 +385,14 @@ public class UniWebViewInterface {
         summaryBox.setPadding(24, 18, 24, 18);
 
         TextView sumTitle = new TextView(act);
-        sumTitle.setText("DROP RATE SUMMARY");
+        int totalUnitsCount = 0;
+        for (LineupSection sec : sections) totalUnitsCount += sec.rows.size();
+        String bannerHint = totalUnitsCount >= 100
+                ? "END OF THE YEAR 2026 ALL-STARS  •  DROP RATE SUMMARY"
+                : (totalUnitsCount <= 25
+                        ? "TB2 & ALL-COLLABS GUARDIANS PACT  •  DROP RATE SUMMARY"
+                        : "PACT LINE-UP  •  DROP RATE SUMMARY");
+        sumTitle.setText(bannerHint);
         sumTitle.setTextColor(0xFF58A6FF);
         sumTitle.setTextSize(12f);
         sumTitle.setTypeface(Typeface.DEFAULT_BOLD);
@@ -384,15 +402,16 @@ public class UniWebViewInterface {
         StringBuilder sumLine = new StringBuilder();
         for (LineupSection sec : sections) {
             totalUnits += sec.rows.size();
-            if (sumLine.length() > 0) sumLine.append("   |   ");
+            if (sumLine.length() > 0) sumLine.append("\n");
             String label = sec.rank.equals("OTHER") ? "Pool" : ("Class " + sec.rank);
-            sumLine.append(String.format(Locale.US, "%s: %.2f%% (%d)", label, sec.totalRate, sec.rows.size()));
+            sumLine.append(String.format(Locale.US, "• %-8s  %6.2f%%   (%d units)", label, sec.totalRate, sec.rows.size()));
         }
         TextView sumRates = new TextView(act);
-        sumRates.setText(sumLine.toString() + "\nTotal Listed: " + totalUnits);
+        sumRates.setText(sumLine.toString() + "\nTotal Listed: " + totalUnits + " units");
         sumRates.setTextColor(0xFFE6EDF3);
         sumRates.setTextSize(13f);
-        sumRates.setPadding(0, 6, 0, 0);
+        sumRates.setTypeface(Typeface.MONOSPACE);
+        sumRates.setPadding(0, 8, 0, 0);
         summaryBox.addView(sumRates);
         container.addView(summaryBox);
 
@@ -634,7 +653,7 @@ public class UniWebViewInterface {
     public static void setCookie(String url, String cookie) {}
     public static String getCookie(String url, String key) { return ""; }
     public static String getUrl(String name) { return name != null ? PAGE_URL.getOrDefault(name, "") : ""; }
-    public static String getUserAgent(String name) { return "TBReflourished/1.1.7"; }
+    public static String getUserAgent(String name) { return "TBReflourished/1.2.0"; }
     public static float getWebViewAlpha(String name) { return 1.0f; }
     public static void setWebViewAlpha(String name, float alpha) {}
     public static void setFrame(String name, int x, int y, int width, int height) {}

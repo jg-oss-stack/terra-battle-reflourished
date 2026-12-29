@@ -12847,7 +12847,7 @@ index 804fd88..a4c038b 100644
      if full_path is None:
          raise HTTPException(status_code=403, detail="Forbidden")
 diff --git a/tb_server/handlers/auth_login.py b/tb_server/handlers/auth_login.py
-index 7ab4f34..aa6d8a7 100644
+index 7ab4f34..17ca6d6 100644
 --- a/tb_server/handlers/auth_login.py
 +++ b/tb_server/handlers/auth_login.py
 @@ -40,6 +40,7 @@ from tb_server.models.server_constants import (
@@ -12858,8 +12858,12 @@ index 7ab4f34..aa6d8a7 100644
  from tb_server.modules.runtime_flags import read_runtime_flags
  
  if TYPE_CHECKING:
-@@ -240,20 +241,27 @@ def queue_compensation_gift(session_state: "SessionState") -> bool:
-     today_key = daily_quest_date_key()
+@@ -237,23 +238,30 @@ def queue_compensation_gift(session_state: "SessionState") -> bool:
+     Returns:
+         bool: True when a message was queued, False when today's already was.
+     """
+-    today_key = daily_quest_date_key()
++    today_key = datetime.datetime.now(DAILY_RESET_TZ).date().isoformat()
      if session_state.compensation_gift_date == today_key:
          return False
 -    session_state.pending_messages.append(build_bonus_message(
@@ -12868,7 +12872,7 @@ index 7ab4f34..aa6d8a7 100644
 +    custom_energy = mod_manager.qol_daily_compensation_energy()
 +    energy_amount = custom_energy if custom_energy > 0 else COMPENSATION_GIFT_ENERGY
 +    text_en = (
-+        "Reflourished Daily Gift\nDaily free summon Energy (1x per day)"
++        f"Reflourished Daily Gift\n+{energy_amount} Free Energy (1x per day)"
 +        if custom_energy > 0
 +        else "Daily Compensation gift\n"
          + "Watch Video ad compensation\n"
@@ -12900,6 +12904,43 @@ index 7ab4f34..aa6d8a7 100644
      return flags
  
  
+@@ -714,26 +723,21 @@ DAILY_EPOCH = datetime.date(2018, 10, 10)
+ 
+ 
+ def daily_quest_date_key() -> str:
+-    """Return today's daily-quest reset-day key (UTC ISO date).
+-
+-    The reset boundary is UTC midnight; this key identifies the current reset
+-    day so a once-per-day reward (Sweet Temptation Energy) fires at most once
+-    between rollovers. Shares the timezone with :func:`resolve_daily_quests`.
++    """Return the current 12-hour daily-quest rotation key (AM / PM UTC).
+ 
+-    Returns:
+-        str: The ISO date string (``YYYY-MM-DD``) of the current reset day.
++    Terra Battle's client UI has 2 fixed Daily Quest slots; rotating every 12h
++    gives players 4 fresh Daily Quests per day (2 AM + 2 PM).
+     """
+-    return datetime.datetime.now(DAILY_RESET_TZ).date().isoformat()
++    now = datetime.datetime.now(DAILY_RESET_TZ)
++    half = "AM" if now.hour < 12 else "PM"
++    return f"{now.date().isoformat()}-{half}"
+ 
+ 
+ def daily_rotation_day_index() -> int:
+-    """Return today's 0-based index into the 41-day :data:`DAILY_ROTATION`.
+-
+-    Returns:
+-        int: The day offset (0 to 40) computed from :data:`DAILY_EPOCH`.
+-    """
+-    today = datetime.datetime.now(DAILY_RESET_TZ).date()
+-    return (today - DAILY_EPOCH).days % 41
++    """Return the 0-based index into the 41-day :data:`DAILY_ROTATION` (2x per day = 4 quests/day)."""
++    now = datetime.datetime.now(DAILY_RESET_TZ)
++    half_idx = 1 if now.hour >= 12 else 0
++    return ((now.date() - DAILY_EPOCH).days * 2 + half_idx) % 41
+ 
+ 
+ def is_daily_quest_energy_eligible(quest_id: str) -> bool:
 diff --git a/tb_server/handlers/public_data.py b/tb_server/handlers/public_data.py
 index 027cdd3..bcffbbe 100644
 --- a/tb_server/handlers/public_data.py
@@ -12983,9 +13024,28 @@ index 7c198f8..1b8f864 100644
      exp_bonus = additional_exp * lucky_pct // 100
  
 diff --git a/tb_server/handlers/userdata/buddy_consts.py b/tb_server/handlers/userdata/buddy_consts.py
-index 7da644c..68847f8 100644
+index 7da644c..165ba2e 100644
 --- a/tb_server/handlers/userdata/buddy_consts.py
 +++ b/tb_server/handlers/userdata/buddy_consts.py
+@@ -52,15 +52,15 @@ BUDDY_FLAG_LOCKED = 2
+ # the base unit that transforms. The game's BuddyData encodes no item-materials
+ # for them (items=[0,0,0]) and the cost lives in the client's dedicated metal
+ # evolve flow (UI_BUDDY_METAL_EVOLVE_CONFIRM); the counts are the wiki's
+-# documented evolve requirements (Metal Minion ×9 -> Λ, Metal Minion Λ ×2 -> ΛΛ).
++# documented evolve requirements (Metal Minion ÃƒÆ’Ã¢â‚¬â€9 -> ÃƒÅ½Ã¢â‚¬Âº, Metal Minion ÃƒÅ½Ã¢â‚¬Âº ÃƒÆ’Ã¢â‚¬â€2 -> ÃƒÅ½Ã¢â‚¬ÂºÃƒÅ½Ã¢â‚¬Âº).
+ # Without consuming them the evolve is a near-free 4x feed-EXP multiplier
+ # (50k -> 200k Upgrade EXP for ~2k coins). Maps base bid -> (fodder bid, count).
+ # Client-confirmed (Buddy.CanEvolve @0x7960C8, arm32): these two are the ONLY
+ # companion-consuming evolutions, and the client counts only UNLOCKED copies
+ # (`UserData.GetBuddyCount(bid, onlyUnlock=True)` >= 10 / >= 3, base included).
+ EVOLVE_COMPANION_FODDER: "dict[int, tuple[int, int]]" = {
+-    128: (128, 9),   # Metal Minion   -> Metal Minion Λ  : + Metal Minion ×9
+-    129: (129, 2),   # Metal Minion Λ -> Metal Minion ΛΛ : + Metal Minion Λ ×2
++    128: (128, 9),   # Metal Minion   -> Metal Minion ÃƒÅ½Ã¢â‚¬Âº  : + Metal Minion ÃƒÆ’Ã¢â‚¬â€9
++    129: (129, 2),   # Metal Minion ÃƒÅ½Ã¢â‚¬Âº -> Metal Minion ÃƒÅ½Ã¢â‚¬ÂºÃƒÅ½Ã¢â‚¬Âº : + Metal Minion ÃƒÅ½Ã¢â‚¬Âº ÃƒÆ’Ã¢â‚¬â€2
+ }
+ 
+ # Companion-strengthen error codes: fed to the JSON `cmdError` key (the
 @@ -117,7 +117,14 @@ BUDDY_TRUTH_IDS = [
      230, 231, 232, 241, 242, 243, 244, 246, 247, 248, 249, 252, 253, 259, 303, 304,
      305, 306, 307, 371, 372, 373, 374, 377, 378, 379, 380, 410, 411, 412, 413, 414,

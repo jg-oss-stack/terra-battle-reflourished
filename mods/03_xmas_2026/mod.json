@@ -4,7 +4,7 @@
   "version": "1.0.2",
   "author": "Reflourished Team",
   "description": "Mini Christmas 2026 Event: +50 Energy & +1,500 Animata Cores inbox gift, Festive Trading Post (Arctic Spirit, Rainbow Balloons, Excalibur, Mizell O, A'merpact O), Winter Ice Unit Buffs (Piz'fer, A'merpact, Gigojago) & Mizell/Senala Featured Pact!",
-  "enabled": true,
+  "enabled": false,
   "priority": 300,
   "force_holiday_event": "xmas_reflourished_2026",
   "news": [

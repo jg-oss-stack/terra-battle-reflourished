@@ -118,14 +118,14 @@ public final class ReflourishedAct extends Activity {
                 try {
                     Looper.loop();
                     return;
-                } catch (NoSuchMethodError error) {
+                } catch (NoSuchMethodError | AbstractMethodError error) {
                     String msg = error.getMessage();
                     if (msg == null
-                            || !msg.contains("android.content.ServiceConnection.onServiceConnected")
+                            || (!msg.contains("ServiceConnection") && !msg.contains("onServiceConnected"))
                             || ++swallowed > GUARD_LIMIT) {
                         throw error;
                     }
-                    Log.w(TAG, "Ignored Android 16+ ServiceConnection bridge mismatch (" + swallowed + ")", error);
+                    Log.w(TAG, "Ignored Android 15/16+ ServiceConnection bridge mismatch (" + swallowed + ")", error);
                 }
             }
         });
@@ -483,20 +483,6 @@ public final class ReflourishedAct extends Activity {
 
     private void showUnity() {
         try {
-            // Bypass Unity 2017.4's broken 16GB virtual-address table ("Using memoryadresses from more that 16GB of memory")
-            // which crashes/deadlocks under Android 11-16's Scudo 64-bit allocator.
-            Intent launchIntent = getIntent();
-            if (launchIntent == null) {
-                launchIntent = new Intent();
-                setIntent(launchIntent);
-            }
-            String unityArgs = launchIntent.getStringExtra("unity");
-            if (unityArgs == null || !unityArgs.contains("-systemallocator")) {
-                launchIntent.putExtra("unity", (unityArgs == null || unityArgs.isEmpty())
-                        ? "-systemallocator"
-                        : (unityArgs + " -systemallocator"));
-            }
-
             Class<?> type = Class.forName("com.unity3d.player.UnityPlayer");
             Constructor<?> ctor = type.getConstructor(Context.class);
             unityPlayer = ctor.newInstance(this);

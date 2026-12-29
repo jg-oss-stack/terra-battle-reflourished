@@ -1,27 +1,12 @@
 {
   "id": "tb2_event",
   "name": "Terra Battle 2 & All-Collabs Pact",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "author": "Reflourished Team",
-  "description": "Special TB2 & All-Collabs Event on Pact of Fate (runs alongside Winter Festival 2026 on Pact of Truth): 21 Collab Guardians from Terra Battle 2, Final Fantasy XV (Noctis), The Last Story (Zael, Calista), Mobius FF (Echo, Echo Λ), Little Noah (Nia, Nia Λ) & Lucia/Lucia Λ + custom TB2 banner art & +50 Energy gift!",
+  "description": "Special TB2 & All-Collabs Event on Pact of Fate (runs alongside End of the Year 2026 All-Stars on Pact of Truth): 21 Collab Guardians from Terra Battle 2, Final Fantasy XV (Noctis), The Last Story (Zael, Calista), Mobius FF (Echo, Echo Λ), Little Noah (Nia, Nia Λ) & Lucia/Lucia Λ + custom TB2 banner art & +50 Energy gift!",
   "enabled": true,
   "priority": 400,
-  "news": [
-    {
-      "title": "TB2 & All-Collabs Special Pact is LIVE!",
-      "title_ja": "テラバトル2＆全コラボ契約 開催中！",
-      "date": "2026-12-20",
-      "lines": [
-        "Both events are live side-by-side in the Tavern!",
-        "Pact of Truth: Winter Festival 2026 (Xmas Event — all 42 Class Z units).",
-        "Pact of Fate: TB2 & All-Collabs Banner (55% Class Z / 25% Class SS / 20% Class S, 2x Class Z guaranteed on 10-pull)!",
-        "Class Z (12): Sarah, Haruhikari, Rowlow, Djagos, Tsutsura, Chirol, Ryoma, Elga, Mizury, Echo Λ, Nia Λ, Lucia Λ.",
-        "Class SS (5): Roland, Koh, Lew, Nia, Lucia.",
-        "Class S (4): Noctis (FFXV), Zael & Calista (The Last Story), Echo (Mobius FF).",
-        "ALL 21 TB2 & Collab Guardians buffed! (+25% HP/ATK/DEF/MATK/MDEF for Class SS/Z, +30% for Class S Collabs like Noctis, Zael, Calista & Echo!)"
-      ]
-    }
-  ],
+  "news": [],
   "gacha_overrides": {
     "banners": {
       "luck": {
@@ -79,8 +64,8 @@
     },
     "event": {
       "last_day": "2027-01-31",
-      "text_en": "Winter Festival 2026 (Pact of Truth) + TB2 & All-Collabs Guardians Pact (Pact of Fate: TB2, FFXV, The Last Story, Mobius FF & Little Noah — 2x Class Z guaranteed on 10-pull)!",
-      "text_ja": "ウィンターフェスティバル2026（真実の契約）＋TB2＆全コラボ契約（運命の契約）！",
+      "text_en": "End of the Year 2026 All-Stars (Pact of Truth: ALL 132 Units incl. Collabs, 1x Class Z on 10-pull) + TB2 & All-Collabs Pact (Pact of Fate: 2x Class Z on 10-pull)!",
+      "text_ja": "2026年末オールスター（真実の契約：全132体）＋TB2＆全コラボ契約（運命の契約）！",
       "banners": {
         "slot_truth_banner": 1,
         "slot_luck_banner": 40

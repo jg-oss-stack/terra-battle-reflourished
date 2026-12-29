@@ -1,0 +1,180 @@
+{
+  "id": "end_of_year_2026",
+  "name": "End of the Year 2026 All-Stars Event",
+  "version": "1.0.1",
+  "author": "Reflourished Team",
+  "description": "End of the Year 2026 Celebration! Unified All-Stars Pact across BOTH Pact of Truth (Skill Boost) and Pact of Fate (Luck) featuring ALL 132 TB1, TB2 & Collab Guardians (Noctis, Zael, Calista, Echo/Echo Λ, Nia/Nia Λ, Lucia/Lucia Λ) with boosted 15% Z / 25% SS / 25% S rates + 1x Class Z guaranteed on 10-pull, plus +50 Energy & +2,000 Animata Cores gift!",
+  "enabled": true,
+  "priority": 450,
+  "force_holiday_event": "end_of_year_2026",
+  "news": [
+    {
+      "title": "End of the Year 2026 All-Stars Pact is LIVE on BOTH Pacts!",
+      "title_ja": "2026年末オールスター契約（真実＆運命）開催中！",
+      "date": "2026-12-28",
+      "lines": [
+        "Happy New Year from Terra Battle: Reflourished! The Xmas event has concluded.",
+        "BOTH Pact of Truth (Skill Boost) and Pact of Fate (Luck) now feature the unified End of the Year 2026 All-Stars Banner: ALL 132 Units including EVERY Collab (TB2, FFXV Noctis, The Last Story Zael & Calista, Mobius FF Echo/Echo Λ, Little Noah Nia/Nia Λ & Lucia/Lucia Λ)!",
+        "Celebration Rates on Both Pacts: 15% Class Z (46 units) / 25% Class SS (29 units) / 25% Class S (23 units) / 35% Class A+B — with 1x Class Z GUARANTEED on every 10-pull!",
+        "Check Messages to claim your End of the Year Gift: +50 Energy (10-pull) & +2,000 Animata Cores.",
+        "End of the Year Trading Post is open with discounted rare O/SS companions & Metal Minions!"
+      ]
+    }
+  ],
+  "holiday_events": [
+    {
+      "key": "end_of_year_2026",
+      "name": {
+        "en": "End of the Year 2026 Celebration",
+        "ja": "2026年末オールスター祭"
+      },
+      "recurring": {
+        "month": 12,
+        "day": 26,
+        "days": 6
+      },
+      "first_year": 2026,
+      "human_lines": [
+        {
+          "en": "Ring in the New Year across Terra! Enjoy the unified End of the Year All-Stars Pact (all 132 units including Collabs on BOTH Pact of Truth and Pact of Fate), a 10-pull Energy gift, and celebration Trading Post deals.",
+          "ja": "2026年末オールスター祭開催！真実・運命の両契約に全コラボ含む132キャラ登場＆エナジー50個プレゼント！"
+        }
+      ],
+      "human_line_overrides": {},
+      "summary": [
+        {
+          "en": "Gift in Messages: +50 Energy & +2,000 Animata Cores.",
+          "ja": "メッセージにエナジー50個＆ライファーコア2000個！"
+        },
+        {
+          "en": "Unified All-Stars Banner on BOTH Pacts: ALL 132 Units (incl. TB2 & Collabs) — 15% Z / 25% SS / 25% S + 1x Z guaranteed on 10-pull!",
+          "ja": "真実・運命の両契約に全132体（TB2＆全コラボ含む）が登場！10連でZクラス1体確定！"
+        }
+      ],
+      "gift_energy": 50,
+      "gift_core": 2000,
+      "entries": [
+        {
+          "_name": "Excalibur (End of Year)",
+          "kind": 2,
+          "targetBuddyID": 42,
+          "targetCount": 1,
+          "stock": 2,
+          "items": [[181, 300]]
+        },
+        {
+          "_name": "Healing Puppet A (End of Year)",
+          "kind": 2,
+          "targetBuddyID": 77,
+          "targetCount": 1,
+          "stock": 2,
+          "items": [[181, 400]]
+        },
+        {
+          "_name": "Featherfoot (End of Year)",
+          "kind": 2,
+          "targetBuddyID": 254,
+          "targetCount": 1,
+          "stock": 2,
+          "items": [[181, 400]]
+        },
+        {
+          "_name": "Mizell O (End of Year)",
+          "kind": 2,
+          "targetBuddyID": 278,
+          "targetCount": 1,
+          "stock": 1,
+          "items": [[181, 350]]
+        },
+        {
+          "_name": "A'merpact O (End of Year)",
+          "kind": 2,
+          "targetBuddyID": 352,
+          "targetCount": 1,
+          "stock": 1,
+          "items": [[181, 350]]
+        },
+        {
+          "_name": "Daybreak Shield (End of Year)",
+          "kind": 2,
+          "targetBuddyID": 381,
+          "targetCount": 1,
+          "stock": 2,
+          "items": [[181, 250]]
+        },
+        {
+          "_name": "Tenebrous Shield (End of Year)",
+          "kind": 2,
+          "targetBuddyID": 382,
+          "targetCount": 1,
+          "stock": 2,
+          "items": [[181, 250]]
+        },
+        {
+          "_name": "Metal Minion AA (End of Year)",
+          "kind": 2,
+          "targetBuddyID": 130,
+          "targetCount": 1,
+          "stock": 30,
+          "items": [[181, 10]]
+        }
+      ]
+    }
+  ],
+  "gacha_overrides": {
+    "banners": {
+      "truth": {
+        "rates": {
+          "8": 0.15,
+          "7": 0.25,
+          "6": 0.25,
+          "5+4": 0.35
+        },
+        "add_to_pool": {
+          "8": [1002, 919, 719],
+          "7": [918, 718],
+          "6": [1080, 596, 597, 736]
+        },
+        "featured": {},
+        "guarantee": {
+          "pulls": 10,
+          "min_rarity": 8,
+          "count": 1
+        }
+      },
+      "luck": {
+        "rates": {
+          "8": 0.15,
+          "7": 0.25,
+          "6": 0.25,
+          "5+4": 0.35
+        },
+        "add_to_pool": {
+          "8": [1002, 919, 719],
+          "7": [918, 718],
+          "6": [1080, 596, 597, 736]
+        },
+        "featured": {},
+        "guarantee": {
+          "pulls": 10,
+          "min_rarity": 8,
+          "count": 1
+        }
+      }
+    },
+    "event": {
+      "last_day": "2027-01-31",
+      "text_en": "End of the Year 2026 All-Stars Pact! BOTH Pact of Truth & Pact of Fate feature ALL 132 Units (incl. TB2, FFXV, The Last Story, Mobius FF & Little Noah) — 15% Z / 25% SS / 25% S + 1x Class Z guaranteed on 10-pull!",
+      "text_ja": "2026年末オールスター契約！真実＆運命の両契約に全132体（TB2＆全コラボ含む）登場・10連でZクラス1体確定！",
+      "banners": {
+        "slot_truth_banner": 1,
+        "slot_luck_banner": 40
+      },
+      "gift": {
+        "energy": 50,
+        "text_en": "End of the Year 2026 All-Stars Celebration!\nEnjoy +50 Energy for BOTH Pact of Truth & Pact of Fate!",
+        "text_ja": "2026年末オールスター祭記念！エナジー50個プレゼント！"
+      }
+    }
+  }
+}

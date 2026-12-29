@@ -21,7 +21,7 @@ _ota_status = ""
 _last_server_error = ""
 _latest_apk_version = ""
 _apk_download_url = ""
-_UNITY_CACHE_EPOCH = "v1.1.9b"
+_UNITY_CACHE_EPOCH = "v1.2.0b"
 
 
 def _wipe_unity_cache(data_dir: str, ext_dir: str) -> None:
